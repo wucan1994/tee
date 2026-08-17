@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>商品管理 · 心悟茶管理后台</title>
+<link rel="stylesheet" href="style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; flex-direction: column; height: 100vh; background: #F0EDE8; font-family: "PingFang SC","Helvetica Neue",Arial,sans-serif; }
+
+.topbar {
+  height: 56px; background: var(--green-dark); color: #fff;
+  display: flex; align-items: center; padding: 0 24px;
+  flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 100;
+}
+.topbar-logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { color: var(--gold); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.topbar-bell { font-size: 18px; cursor: pointer; position: relative; }
+.topbar-bell::after {
+  content: '3'; position: absolute; top: -6px; right: -8px;
+  background: var(--red); color: #fff; font-size: 9px;
+  width: 14px; height: 14px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.topbar-user { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.topbar-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+.layout { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 220px; background: #fff; flex-shrink: 0;
+  border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto;
+}
+.sidebar-section { padding: 16px 0 8px; }
+.sidebar-section-title { font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 0 20px 6px; letter-spacing: 1px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; font-size: 14px; color: var(--text-secondary);
+  cursor: pointer; text-decoration: none; transition: all .15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: #F8F5F0; color: var(--green-dark); }
+.nav-item.active { background: #E6F4EC; color: var(--green-dark); font-weight: 600; border-left-color: var(--green-dark); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+
+.main { flex: 1; overflow-y: auto; padding: 24px; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--green-dark); }
+
+/* 筛选栏 */
+.filter-bar {
+  background: #fff; border-radius: var(--radius-md); padding: 16px 20px;
+  border: 1px solid var(--border); margin-bottom: 16px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.filter-input {
+  height: 34px; padding: 0 10px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 13px; outline: none;
+  font-family: inherit; min-width: 180px;
+}
+.filter-select {
+  height: 34px; padding: 0 10px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 13px; outline: none;
+  background: #fff; cursor: pointer; font-family: inherit;
+}
+.filter-btn {
+  height: 34px; padding: 0 20px; background: var(--green-dark); color: #fff;
+  border: none; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+}
+.filter-reset {
+  height: 34px; padding: 0 16px; background: #fff; color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+}
+
+/* 表格 */
+.table-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.table-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+}
+.bulk-actions { display: flex; gap: 8px; }
+.bulk-btn {
+  height: 30px; padding: 0 14px; border-radius: var(--radius-sm);
+  font-size: 12px; cursor: pointer; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary);
+}
+.bulk-btn.danger { border-color: var(--red); color: var(--red); }
+.table-info { font-size: 13px; color: var(--text-muted); }
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  padding: 11px 16px; text-align: left;
+  font-size: 12px; color: var(--text-muted); font-weight: 600;
+  background: #FAFAF8; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFAF8; }
+
+.product-cell { display: flex; align-items: center; gap: 12px; }
+.product-thumb {
+  width: 48px; height: 48px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #e8f4ec, #c8e6d4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.product-name-cell { font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.product-sku { font-size: 11px; color: var(--text-muted); }
+
+.stock-val { font-weight: 600; }
+.stock-ok   { color: var(--green-mid); }
+.stock-low  { color: var(--orange); }
+.stock-zero { color: var(--red); }
+
+.action-btns { display: flex; gap: 6px; }
+.action-btn {
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  font-size: 12px; cursor: pointer; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary); white-space: nowrap;
+}
+.action-btn.primary { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.action-btn.warning { border-color: var(--orange); color: var(--orange); }
+.action-btn.danger  { border-color: var(--red); color: var(--red); }
+
+/* 分页 */
+.pagination {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  background: #FAFAF8;
+}
+.page-info { font-size: 13px; color: var(--text-muted); }
+.page-btns { display: flex; gap: 4px; }
+.page-btn {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: #fff;
+  font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.page-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.page-btn.arrow { width: auto; padding: 0 12px; color: var(--text-secondary); }
+
+/* ===== 商品弹窗 ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: none; align-items: flex-start; justify-content: center;
+  z-index: 1000; padding: 24px 0; overflow-y: auto;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff; border-radius: var(--radius-md);
+  width: 760px; box-shadow: var(--shadow-lg); overflow: hidden;
+  margin: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: #fff; z-index: 1;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--green-dark); }
+.modal-close { font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 16px 24px; border-top: 1px solid var(--border); background: #FAFAF8;
+}
+.footer-btn {
+  height: 36px; padding: 0 20px; border-radius: var(--radius-sm);
+  font-size: 13px; cursor: pointer; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary);
+}
+.footer-btn.primary { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+/* 弹窗内表单 */
+.form-section-title {
+  font-size: 13px; font-weight: 700; color: var(--green-dark);
+  padding: 0 0 10px; margin: 16px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.form-section-title:first-child { margin-top: 0; }
+.form-row { display: flex; gap: 16px; }
+.form-row .form-group { flex: 1; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.form-label .required { color: var(--red); margin-left: 2px; }
+.form-input {
+  width: 100%; height: 36px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; outline: none; font-family: inherit;
+}
+.form-input:focus { border-color: var(--green-mid); }
+.form-textarea {
+  width: 100%; padding: 8px 10px; min-height: 72px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; outline: none; font-family: inherit; resize: vertical;
+}
+.form-textarea:focus { border-color: var(--green-mid); }
+.form-select {
+  width: 100%; height: 36px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; outline: none; background: #fff; font-family: inherit; cursor: pointer;
+}
+.form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* 图片上传区 */
+.img-upload-area {
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.img-slot {
+  width: 88px; height: 88px; border-radius: var(--radius-sm);
+  border: 2px dashed var(--border); background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 11px; color: var(--text-muted); gap: 4px;
+  transition: border-color .15s;
+}
+.img-slot:hover { border-color: var(--green-mid); color: var(--green-mid); }
+.img-slot .upload-icon { font-size: 22px; }
+.img-preview {
+  width: 88px; height: 88px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+}
+.img-preview .img-del {
+  position: absolute; top: 2px; right: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,.5); color: #fff;
+  font-size: 11px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; line-height: 1;
+}
+.img-preview-bg1 { background: linear-gradient(135deg,#e8f4ec,#c8e6d4); }
+.img-preview-bg2 { background: linear-gradient(135deg,#f0f4e8,#dce8c8); }
+.img-preview-bg3 { background: linear-gradient(135deg,#f4f0e8,#e8dcc8); }
+
+/* 规格表 */
+.spec-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec-table th { background: #FAFAF8; padding: 8px 12px; font-size: 12px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); text-align: left; }
+.spec-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.spec-table tr:last-child td { border-bottom: none; }
+.spec-input { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; outline: none; font-family: inherit; }
+.spec-input:focus { border-color: var(--green-mid); }
+.add-spec-btn {
+  margin-top: 8px; height: 30px; padding: 0 14px;
+  border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  background: #fff; font-size: 12px; color: var(--text-muted); cursor: pointer;
+}
+.add-spec-btn:hover { border-color: var(--green-mid); color: var(--green-mid); }
+
+/* 状态开关 */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; }
+.toggle-label { font-size: 13px; color: var(--text-secondary); }
+.toggle {
+  width: 40px; height: 22px; border-radius: 11px;
+  background: var(--green-dark); position: relative; cursor: pointer;
+  transition: background .2s;
+}
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  transition: left .2s;
+}
+.toggle.off { background: var(--border); }
+.toggle.off::after { left: 21px; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="topbar">
+  <div class="topbar-logo">🍃 <span>心悟茶</span> 管理后台</div>
+  <div class="topbar-right">
+    <span class="topbar-bell">🔔</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar">A</div>
+      <span>admin@xinwucha.com</span>
+      <span>▾</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">核心功能</div>
+      <a href="admin-02-dashboard.html" class="nav-item"><span class="nav-icon">📊</span> 数据看板</a>
+      <a href="admin-03-products.html" class="nav-item active"><span class="nav-icon">🛍</span> 商品管理</a>
+      <a href="admin-04-orders.html" class="nav-item"><span class="nav-icon">📦</span> 订单管理<span class="nav-badge">14</span></a>
+      <a href="admin-05-users.html" class="nav-item"><span class="nav-icon">👥</span> 用户管理</a>
+      <a href="admin-06-banners.html" class="nav-item"><span class="nav-icon">🖼</span> Banner 管理</a>
+      <a href="admin-07-categories.html" class="nav-item"><span class="nav-icon">📂</span> 分类管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">运营工具</div>
+      <a href="admin-06-banners.html" class="nav-item "><span class="nav-icon">🖼</span> Banner 管理</a>
+      <a href="admin-07-categories.html" class="nav-item "><span class="nav-icon">📂</span> 分类管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">系统</div>
+      <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> 系统设置</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">商品管理</div>
+      <button class="btn btn-primary" onclick="openModal()">+ 新增商品</button>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">搜索</span>
+        <input class="filter-input" type="text" placeholder="商品名称 / SKU">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">分类</span>
+        <select class="filter-select">
+          <option>全部分类</option>
+          <option>绿茶</option><option>红茶</option><option>乌龙茶</option>
+          <option>白茶</option><option>普洱茶</option><option>礼盒</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">状态</span>
+        <select class="filter-select">
+          <option>全部状态</option>
+          <option>已上架</option><option>已下架</option><option>库存不足</option>
+        </select>
+      </div>
+      <button class="filter-btn">查询</button>
+      <button class="filter-reset">重置</button>
+    </div>
+
+    <!-- 表格 -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="bulk-actions">
+          <button class="bulk-btn danger">批量删除</button>
+          <button class="bulk-btn">批量上架</button>
+          <button class="bulk-btn">批量下架</button>
+        </div>
+        <div class="table-info">共 84 件商品 &nbsp;|&nbsp; 已选 0 件</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox"></th>
+            <th>商品信息</th>
+            <th>分类</th>
+            <th>价格</th>
+            <th>库存</th>
+            <th>状态</th>
+            <th>销量</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb">🍵</div>
+                <div>
+                  <div class="product-name-cell">西湖龙井 特级明前</div>
+                  <div class="product-sku">SKU: LJ-001 &nbsp;|&nbsp; 3 个规格</div>
+                </div>
+              </div>
+            </td>
+            <td>绿茶</td>
+            <td>¥268 起</td>
+            <td><span class="stock-val stock-ok">142</span></td>
+            <td><span class="tag tag-green">已上架</span></td>
+            <td>312</td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary" onclick="openModal('西湖龙井 特级明前','绿茶','268','320','142','LJ-001')">编辑</button>
+                <button class="action-btn warning">下架</button>
+                <button class="action-btn">调库存</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb" style="background:linear-gradient(135deg,#f4ece8,#e6d0c8)">🍂</div>
+                <div>
+                  <div class="product-name-cell">武夷岩茶 大红袍</div>
+                  <div class="product-sku">SKU: DH-019 &nbsp;|&nbsp; 2 个规格</div>
+                </div>
+              </div>
+            </td>
+            <td>乌龙茶</td>
+            <td>¥388 起</td>
+            <td><span class="stock-val stock-low">8</span></td>
+            <td><span class="tag tag-orange">库存不足</span></td>
+            <td>198</td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary" onclick="openModal('武夷岩茶 大红袍','乌龙茶','388','460','8','DH-019')">编辑</button>
+                <button class="action-btn warning">下架</button>
+                <button class="action-btn">调库存</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb" style="background:linear-gradient(135deg,#f4ede0,#e8d4b8)">🫙</div>
+                <div>
+                  <div class="product-name-cell">云南普洱 陈年饼茶</div>
+                  <div class="product-sku">SKU: PU-034 &nbsp;|&nbsp; 2 个规格</div>
+                </div>
+              </div>
+            </td>
+            <td>普洱茶</td>
+            <td>¥168 起</td>
+            <td><span class="stock-val stock-zero">0</span></td>
+            <td><span class="tag tag-red">已售罄</span></td>
+            <td>187</td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary" onclick="openModal('云南普洱 陈年饼茶','普洱茶','168','200','0','PU-034')">编辑</button>
+                <button class="action-btn">上架</button>
+                <button class="action-btn">调库存</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb" style="background:linear-gradient(135deg,#f0f4e8,#dce8c8)">🌱</div>
+                <div>
+                  <div class="product-name-cell">安吉白茶 明前</div>
+                  <div class="product-sku">SKU: BT-007 &nbsp;|&nbsp; 3 个规格</div>
+                </div>
+              </div>
+            </td>
+            <td>白茶</td>
+            <td>¥198 起</td>
+            <td><span class="stock-val stock-ok">67</span></td>
+            <td><span class="tag tag-green">已上架</span></td>
+            <td>156</td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary" onclick="openModal('安吉白茶 明前','白茶','198','240','67','BT-007')">编辑</button>
+                <button class="action-btn warning">下架</button>
+                <button class="action-btn">调库存</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>
+              <div class="product-cell">
+                <div class="product-thumb" style="background:linear-gradient(135deg,#f8f0e8,#f0e0c8)">🌸</div>
+                <div>
+                  <div class="product-name-cell">茉莉花茶 特级</div>
+                  <div class="product-sku">SKU: JL-012 &nbsp;|&nbsp; 2 个规格</div>
+                </div>
+              </div>
+            </td>
+            <td>花茶</td>
+            <td>¥88 起</td>
+            <td><span class="stock-val stock-ok">234</span></td>
+            <td><span class="tag tag-gray">已下架</span></td>
+            <td>143</td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary" onclick="openModal('茉莉花茶 特级','花茶','88','108','234','JL-012')">编辑</button>
+                <button class="action-btn">上架</button>
+                <button class="action-btn danger">删除</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <div class="page-info">共 84 条 &nbsp;|&nbsp; 第 1 / 9 页</div>
+        <div class="page-btns">
+          <button class="page-btn arrow">← 上一页</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">…</button>
+          <button class="page-btn">9</button>
+          <button class="page-btn arrow">下一页 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑商品弹窗 -->
+<div class="modal-overlay" id="productModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">新增商品</span>
+      <span class="modal-close" onclick="closeModal()">×</span>
+    </div>
+    <div class="modal-body">
+
+      <div class="form-section-title">基本信息</div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2">
+          <label class="form-label">商品名称 <span class="required">*</span></label>
+          <input class="form-input" id="f-name" type="text" placeholder="请输入商品名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label">商品分类 <span class="required">*</span></label>
+          <select class="form-select" id="f-cat">
+            <option>绿茶</option><option>红茶</option><option>乌龙茶</option>
+            <option>白茶</option><option>普洱茶</option><option>花茶</option>
+            <option>礼盒</option><option>茶具</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">商品简介</label>
+        <textarea class="form-textarea" placeholder="一句话描述商品特点，显示在列表页"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">详细描述</label>
+        <textarea class="form-textarea" style="min-height:90px" placeholder="商品详细介绍，支持换行"></textarea>
+      </div>
+
+      <div class="form-section-title">商品图片</div>
+      <div class="form-group">
+        <label class="form-label">商品主图 <span class="required">*</span>（最多 6 张，第一张为封面）</label>
+        <div class="img-upload-area" id="imgArea">
+          <div class="img-preview img-preview-bg1"><span>🍵</span><span class="img-del" onclick="delImg(this)">×</span></div>
+          <div class="img-preview img-preview-bg2"><span>🌿</span><span class="img-del" onclick="delImg(this)">×</span></div>
+          <div class="img-preview img-preview-bg3"><span>📦</span><span class="img-del" onclick="delImg(this)">×</span></div>
+          <div class="img-slot" onclick="addImg(this)">
+            <span class="upload-icon">＋</span>
+            <span>上传图片</span>
+          </div>
+        </div>
+        <div class="form-hint">建议尺寸 750×750px，支持 JPG/PNG，单张最大 5MB</div>
+      </div>
+
+      <div class="form-section-title">价格与库存</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">售价（元）<span class="required">*</span></label>
+          <input class="form-input" id="f-price" type="number" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">划线价（元）</label>
+          <input class="form-input" id="f-orig" type="number" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">总库存</label>
+          <input class="form-input" id="f-stock" type="number" placeholder="0">
+        </div>
+      </div>
+
+      <div class="form-section-title">规格管理</div>
+      <div class="form-group">
+        <label class="form-label">规格列表（每行一个规格）</label>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>规格名称</th>
+                <th>售价（元）</th>
+                <th>库存</th>
+                <th>SKU 编码</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="specBody">
+              <tr>
+                <td><input class="spec-input" type="text" value="50g · 简装"></td>
+                <td><input class="spec-input" type="number" value="268"></td>
+                <td><input class="spec-input" type="number" value="80"></td>
+                <td><input class="spec-input" type="text" value="LJ-001-50"></td>
+                <td><span style="cursor:pointer;color:var(--red);font-size:16px" onclick="delSpec(this)">×</span></td>
+              </tr>
+              <tr>
+                <td><input class="spec-input" type="text" value="100g · 简装"></td>
+                <td><input class="spec-input" type="number" value="488"></td>
+                <td><input class="spec-input" type="number" value="42"></td>
+                <td><input class="spec-input" type="text" value="LJ-001-100"></td>
+                <td><span style="cursor:pointer;color:var(--red);font-size:16px" onclick="delSpec(this)">×</span></td>
+              </tr>
+              <tr>
+                <td><input class="spec-input" type="text" value="250g · 礼盒装"></td>
+                <td><input class="spec-input" type="number" value="1080"></td>
+                <td><input class="spec-input" type="number" value="20"></td>
+                <td><input class="spec-input" type="text" value="LJ-001-250G"></td>
+                <td><span style="cursor:pointer;color:var(--red);font-size:16px" onclick="delSpec(this)">×</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="add-spec-btn" onclick="addSpec()">＋ 添加规格</button>
+      </div>
+
+      <div class="form-section-title">上架设置</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">排序权重</label>
+          <input class="form-input" type="number" value="0" min="0">
+          <div class="form-hint">数字越大越靠前，0 为默认</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">上架状态</label>
+          <div class="toggle-row" style="margin-top:8px">
+            <span class="toggle-label" id="toggleLabel">已上架</span>
+            <div class="toggle" id="statusToggle" onclick="toggleStatus()"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="footer-btn" onclick="closeModal()">取消</button>
+      <button class="footer-btn" onclick="closeModal()">保存草稿</button>
+      <button class="footer-btn primary" onclick="closeModal()">保存并上架</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const emojis = ['🍵','🍂','🫙','🌱','🌸','🌿','☁️','🟤','🎁','🫖'];
+let imgCount = 3;
+
+function openModal(name, cat, price, orig, stock, sku) {
+  const isEdit = !!name;
+  document.getElementById('modalTitle').textContent = isEdit ? '编辑商品' : '新增商品';
+  if (isEdit) {
+    document.getElementById('f-name').value = name;
+    document.getElementById('f-cat').value = cat;
+    document.getElementById('f-price').value = price;
+    document.getElementById('f-orig').value = orig;
+    document.getElementById('f-stock').value = stock;
+  } else {
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-price').value = '';
+    document.getElementById('f-orig').value = '';
+    document.getElementById('f-stock').value = '';
+    imgCount = 0;
+    document.getElementById('imgArea').innerHTML =
+      '<div class="img-slot" onclick="addImg(this)"><span class="upload-icon">＋</span><span>上传图片</span></div>';
+    document.getElementById('specBody').innerHTML = '<tr><td><input class="spec-input" type="text" placeholder="如：50g · 简装"></td><td><input class="spec-input" type="number" placeholder="0.00"></td><td><input class="spec-input" type="number" placeholder="0"></td><td><input class="spec-input" type="text" placeholder="SKU编码"></td><td><span style="cursor:pointer;color:var(--red);font-size:16px" onclick="delSpec(this)">×</span></td></tr>';
+  }
+  document.getElementById('productModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('productModal').classList.remove('show');
+}
+
+function addImg(slot) {
+  if (imgCount >= 6) { alert('最多上传 6 张图片'); return; }
+  const area = document.getElementById('imgArea');
+  const bgs = ['img-preview-bg1','img-preview-bg2','img-preview-bg3'];
+  const el = document.createElement('div');
+  el.className = 'img-preview ' + bgs[imgCount % 3];
+  el.innerHTML = `<span>${emojis[imgCount % emojis.length]}</span><span class="img-del" onclick="delImg(this)">×</span>`;
+  area.insertBefore(el, slot);
+  imgCount++;
+  if (imgCount >= 6) slot.style.display = 'none';
+}
+
+function delImg(btn) {
+  btn.parentElement.remove();
+  imgCount--;
+  const slot = document.querySelector('.img-slot');
+  if (slot) slot.style.display = '';
+}
+
+function addSpec() {
+  const tbody = document.getElementById('specBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="spec-input" type="text" placeholder="如：100g · 礼盒装"></td><td><input class="spec-input" type="number" placeholder="0.00"></td><td><input class="spec-input" type="number" placeholder="0"></td><td><input class="spec-input" type="text" placeholder="SKU编码"></td><td><span style="cursor:pointer;color:var(--red);font-size:16px" onclick="delSpec(this)">×</span></td>';
+  tbody.appendChild(tr);
+}
+
+function delSpec(btn) {
+  const rows = document.getElementById('specBody').querySelectorAll('tr');
+  if (rows.length <= 1) { alert('至少保留一个规格'); return; }
+  btn.closest('tr').remove();
+}
+
+let statusOn = true;
+function toggleStatus() {
+  statusOn = !statusOn;
+  document.getElementById('statusToggle').classList.toggle('off', !statusOn);
+  document.getElementById('toggleLabel').textContent = statusOn ? '已上架' : '已下架';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>分类管理 · 心悟茶管理后台</title>
+<link rel="stylesheet" href="style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; flex-direction: column; height: 100vh; background: #F0EDE8; font-family: "PingFang SC","Helvetica Neue",Arial,sans-serif; }
+
+.topbar { height: 56px; background: var(--green-dark); color: #fff; display: flex; align-items: center; padding: 0 24px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 100; }
+.topbar-logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { color: var(--gold); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.topbar-bell { font-size: 18px; cursor: pointer; position: relative; }
+.topbar-bell::after { content: '3'; position: absolute; top: -6px; right: -8px; background: var(--red); color: #fff; font-size: 9px; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.topbar-user { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.topbar-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+.layout { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 220px; background: #fff; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-section { padding: 16px 0 8px; }
+.sidebar-section-title { font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 0 20px 6px; letter-spacing: 1px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 14px; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all .15s; border-left: 3px solid transparent; }
+.nav-item:hover { background: #F8F5F0; color: var(--green-dark); }
+.nav-item.active { background: #E6F4EC; color: var(--green-dark); font-weight: 600; border-left-color: var(--green-dark); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+
+.main { flex: 1; overflow-y: auto; padding: 24px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--green-dark); }
+
+/* 两栏布局 */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* 分类树 */
+.cat-panel { background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.panel-title { font-size: 14px; font-weight: 600; }
+.panel-add { height: 30px; padding: 0 14px; background: var(--green-dark); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; }
+
+.cat-tree { padding: 8px 0; }
+.cat-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer; transition: background .15s;
+  border-left: 3px solid transparent;
+}
+.cat-item:hover { background: #F8F5F0; }
+.cat-item.active { background: #E6F4EC; border-left-color: var(--green-dark); }
+.drag-handle { font-size: 14px; color: var(--text-muted); cursor: grab; }
+.cat-icon-wrap {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.cat-info { flex: 1; }
+.cat-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.cat-count { font-size: 12px; color: var(--text-muted); }
+.cat-actions { display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+.cat-item:hover .cat-actions { opacity: 1; }
+.cat-action-btn { padding: 3px 8px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+.cat-action-btn.danger { border-color: var(--red); color: var(--red); }
+
+/* 编辑表单 */
+.edit-panel { background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+.edit-body { padding: 20px; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; outline: none; font-family: inherit; }
+.form-input:focus { border-color: var(--green-mid); }
+.icon-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.icon-opt {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; cursor: pointer; transition: all .15s;
+}
+.icon-opt:hover { border-color: var(--green-light); }
+.icon-opt.selected { border-color: var(--green-dark); background: #E6F4EC; }
+.form-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.save-btn { width: 100%; height: 40px; background: var(--green-dark); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+.save-btn:hover { opacity: .88; }
+
+/* 小程序预览 */
+.mp-preview { margin-top: 20px; padding: 16px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.mp-preview-title { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+.mp-cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mp-cat-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px; background: #fff; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); transition: border-color .15s;
+}
+.mp-cat-item.highlight { border-color: var(--green-dark); background: #E6F4EC; }
+.mp-cat-icon { font-size: 20px; }
+.mp-cat-name { font-size: 10px; color: var(--text-secondary); }
+
+/* 删除确认弹窗 */
+.confirm-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.confirm-overlay.show { display: flex; }
+.confirm-box {
+  background: #fff; border-radius: var(--radius-md); width: 320px;
+  padding: 28px 24px 20px; box-shadow: var(--shadow-lg); text-align: center;
+}
+.confirm-icon { font-size: 36px; margin-bottom: 10px; }
+.confirm-msg { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.confirm-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btn { flex: 1; height: 36px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+.confirm-btn.danger { background: var(--red); color: #fff; border-color: var(--red); }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="topbar">
+  <div class="topbar-logo">🍃 <span>心悟茶</span> 管理后台</div>
+  <div class="topbar-right">
+    <span class="topbar-bell">🔔</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar">A</div>
+      <span>admin@xinwucha.com</span>
+      <span>▾</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">核心功能</div>
+      <a href="admin-02-dashboard.html" class="nav-item"><span class="nav-icon">📊</span> 数据看板</a>
+      <a href="admin-03-products.html" class="nav-item"><span class="nav-icon">🛍</span> 商品管理</a>
+      <a href="admin-04-orders.html" class="nav-item"><span class="nav-icon">📦</span> 订单管理<span class="nav-badge">14</span></a>
+      <a href="admin-05-users.html" class="nav-item"><span class="nav-icon">👥</span> 用户管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">运营工具</div>
+      <a href="admin-06-banners.html" class="nav-item"><span class="nav-icon">🖼</span> Banner 管理</a>
+      <a href="admin-07-categories.html" class="nav-item active"><span class="nav-icon">📂</span> 分类管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">系统</div>
+      <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> 系统设置</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">分类管理</div>
+    </div>
+
+    <div class="two-col">
+      <!-- 左：分类列表 -->
+      <div class="cat-panel">
+        <div class="panel-header">
+          <span class="panel-title">商品分类 <span style="font-size:12px;color:var(--text-muted);font-weight:400">（拖拽排序）</span></span>
+          <button class="panel-add" onclick="newCat()">+ 新增分类</button>
+        </div>
+        <div class="cat-tree">
+          <div class="cat-item active" onclick="selectCat(this)" data-name="绿茶" data-icon="🍃" data-sort="1">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🍃</div>
+            <div class="cat-info"><div class="cat-name">绿茶</div><div class="cat-count">28 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('绿茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="红茶" data-icon="🌹" data-sort="2">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🌹</div>
+            <div class="cat-info"><div class="cat-name">红茶</div><div class="cat-count">15 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('红茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="乌龙茶" data-icon="🌿" data-sort="3">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🌿</div>
+            <div class="cat-info"><div class="cat-name">乌龙茶</div><div class="cat-count">12 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('乌龙茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="白茶" data-icon="☁️" data-sort="4">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">☁️</div>
+            <div class="cat-info"><div class="cat-name">白茶</div><div class="cat-count">8 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('白茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="普洱茶" data-icon="🟤" data-sort="5">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🟤</div>
+            <div class="cat-info"><div class="cat-name">普洱茶</div><div class="cat-count">10 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('普洱茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="花茶" data-icon="🌸" data-sort="6">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🌸</div>
+            <div class="cat-info"><div class="cat-name">花茶</div><div class="cat-count">6 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('花茶')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="礼盒套装" data-icon="🎁" data-sort="7">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🎁</div>
+            <div class="cat-info"><div class="cat-name">礼盒套装</div><div class="cat-count">5 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('礼盒套装')">删除</button>
+            </div>
+          </div>
+          <div class="cat-item" onclick="selectCat(this)" data-name="茶具" data-icon="🫖" data-sort="8">
+            <span class="drag-handle">⠿</span>
+            <div class="cat-icon-wrap">🫖</div>
+            <div class="cat-info"><div class="cat-name">茶具</div><div class="cat-count">16 件商品</div></div>
+            <div class="cat-actions">
+              <button class="cat-action-btn" onclick="event.stopPropagation();editCat(this)">编辑</button>
+              <button class="cat-action-btn danger" onclick="event.stopPropagation();confirmDel('茶具')">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：编辑表单 + 预览 -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="edit-panel">
+          <div class="panel-header">
+            <span class="panel-title" id="editPanelTitle">编辑分类：绿茶</span>
+          </div>
+          <div class="edit-body">
+            <div class="form-group">
+              <label class="form-label">分类名称</label>
+              <input class="form-input" id="catName" type="text" value="绿茶" oninput="syncPreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">分类图标</label>
+              <div class="icon-picker" id="iconPicker">
+                <div class="icon-opt selected" onclick="selectIcon(this)">🍃</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🌹</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🌿</div>
+                <div class="icon-opt" onclick="selectIcon(this)">☁️</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🟤</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🌸</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🎁</div>
+                <div class="icon-opt" onclick="selectIcon(this)">🫖</div>
+              </div>
+              <div class="form-hint">点击选择图标，将显示在小程序分类导航中</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">排序权重</label>
+              <input class="form-input" id="catSort" type="number" value="1" min="1">
+              <div class="form-hint">数字越小排序越靠前</div>
+            </div>
+            <button class="save-btn" onclick="saveAndSync()">保存修改</button>
+          </div>
+        </div>
+
+        <!-- 小程序预览 -->
+        <div class="cat-panel">
+          <div class="panel-header">
+            <span class="panel-title">📱 小程序导航预览</span>
+          </div>
+          <div style="padding:16px">
+            <div class="mp-cat-grid" id="mpPreviewGrid">
+              <div class="mp-cat-item highlight" data-key="绿茶"><span class="mp-cat-icon">🍃</span><span class="mp-cat-name">绿茶</span></div>
+              <div class="mp-cat-item" data-key="红茶"><span class="mp-cat-icon">🌹</span><span class="mp-cat-name">红茶</span></div>
+              <div class="mp-cat-item" data-key="乌龙茶"><span class="mp-cat-icon">🌿</span><span class="mp-cat-name">乌龙茶</span></div>
+              <div class="mp-cat-item" data-key="白茶"><span class="mp-cat-icon">☁️</span><span class="mp-cat-name">白茶</span></div>
+              <div class="mp-cat-item" data-key="普洱茶"><span class="mp-cat-icon">🟤</span><span class="mp-cat-name">普洱茶</span></div>
+              <div class="mp-cat-item" data-key="花茶"><span class="mp-cat-icon">🌸</span><span class="mp-cat-name">花茶</span></div>
+              <div class="mp-cat-item" data-key="礼盒套装"><span class="mp-cat-icon">🎁</span><span class="mp-cat-name">礼盒</span></div>
+              <div class="mp-cat-item" data-key="茶具"><span class="mp-cat-icon">🫖</span><span class="mp-cat-name">茶具</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑</div>
+    <div class="confirm-msg">确认删除分类？</div>
+    <div class="confirm-sub" id="confirmSub">删除后该分类下的商品将变为未分类</div>
+    <div class="confirm-btns">
+      <button class="confirm-btn" onclick="document.getElementById('confirmOverlay').classList.remove('show')">取消</button>
+      <button class="confirm-btn danger" onclick="document.getElementById('confirmOverlay').classList.remove('show')">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 当前正在编辑的分类 key
+let currentKey = '绿茶';
+
+function selectCat(el) {
+  document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const name = el.dataset.name;
+  const icon = el.dataset.icon;
+  const sort = el.dataset.sort;
+  loadForm(name, icon, sort, '编辑分类：' + name);
+}
+
+function editCat(btn) {
+  const item = btn.closest('.cat-item');
+  selectCat(item);
+}
+
+function newCat() {
+  document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+  loadForm('', '🍃', '', '新增分类');
+  currentKey = null;
+}
+
+function loadForm(name, icon, sort, title) {
+  currentKey = name || null;
+  document.getElementById('editPanelTitle').textContent = title;
+  document.getElementById('catName').value = name;
+  document.getElementById('catSort').value = sort;
+  // icon picker
+  document.querySelectorAll('.icon-opt').forEach(opt => {
+    opt.classList.toggle('selected', opt.textContent.trim() === icon);
+  });
+  // highlight preview
+  highlightPreview(name);
+}
+
+function selectIcon(opt) {
+  document.querySelectorAll('.icon-opt').forEach(o => o.classList.remove('selected'));
+  opt.classList.add('selected');
+  syncPreview();
+}
+
+function getSelectedIcon() {
+  const sel = document.querySelector('.icon-opt.selected');
+  return sel ? sel.textContent.trim() : '🍃';
+}
+
+function syncPreview() {
+  const name = document.getElementById('catName').value.trim() || '新分类';
+  const icon = getSelectedIcon();
+  if (!currentKey) return;
+  const item = document.querySelector(`#mpPreviewGrid [data-key="${currentKey}"]`);
+  if (item) {
+    item.querySelector('.mp-cat-icon').textContent = icon;
+    item.querySelector('.mp-cat-name').textContent = name.length > 4 ? name.slice(0,4) : name;
+  }
+}
+
+function highlightPreview(key) {
+  document.querySelectorAll('#mpPreviewGrid .mp-cat-item').forEach(el => {
+    el.classList.toggle('highlight', el.dataset.key === key);
+  });
+}
+
+function saveAndSync() {
+  const name = document.getElementById('catName').value.trim();
+  if (!name) { alert('请输入分类名称'); return; }
+  const icon = getSelectedIcon();
+  // update preview data-key if name changed
+  if (currentKey) {
+    const previewItem = document.querySelector(`#mpPreviewGrid [data-key="${currentKey}"]`);
+    if (previewItem) {
+      previewItem.dataset.key = name;
+      previewItem.querySelector('.mp-cat-icon').textContent = icon;
+      previewItem.querySelector('.mp-cat-name').textContent = name.length > 4 ? name.slice(0,4) : name;
+    }
+    // update list item
+    const listItem = document.querySelector(`.cat-item[data-name="${currentKey}"]`);
+    if (listItem) {
+      listItem.dataset.name = name;
+      listItem.dataset.icon = icon;
+      listItem.querySelector('.cat-icon-wrap').textContent = icon;
+      listItem.querySelector('.cat-name').textContent = name;
+    }
+  }
+  currentKey = name;
+  document.getElementById('editPanelTitle').textContent = '编辑分类：' + name;
+  highlightPreview(name);
+  // brief visual feedback
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✓ 已保存';
+  setTimeout(() => btn.textContent = '保存修改', 1500);
+}
+
+function confirmDel(name) {
+  document.getElementById('confirmSub').textContent = `删除「${name}」后，该分类下的商品将变为未分类`;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+</script>
+</body>
+</html>

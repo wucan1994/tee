@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>订单管理 · 心悟茶管理后台</title>
+<link rel="stylesheet" href="style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; flex-direction: column; height: 100vh; background: #F0EDE8; font-family: "PingFang SC","Helvetica Neue",Arial,sans-serif; }
+
+.topbar {
+  height: 56px; background: var(--green-dark); color: #fff;
+  display: flex; align-items: center; padding: 0 24px;
+  flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 100;
+}
+.topbar-logo { font-size: 16px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { color: var(--gold); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.topbar-bell { font-size: 18px; cursor: pointer; position: relative; }
+.topbar-bell::after { content: '3'; position: absolute; top: -6px; right: -8px; background: var(--red); color: #fff; font-size: 9px; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.topbar-user { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.topbar-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+.layout { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar { width: 220px; background: #fff; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-section { padding: 16px 0 8px; }
+.sidebar-section-title { font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 0 20px 6px; letter-spacing: 1px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 14px; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all .15s; border-left: 3px solid transparent; }
+.nav-item:hover { background: #F8F5F0; color: var(--green-dark); }
+.nav-item.active { background: #E6F4EC; color: var(--green-dark); font-weight: 600; border-left-color: var(--green-dark); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+
+.main { flex: 1; overflow-y: auto; padding: 24px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--green-dark); margin-bottom: 16px; }
+
+/* 状态 Tab */
+.status-tabs { display: flex; gap: 0; background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+.status-tab {
+  flex: 1; padding: 11px 8px; text-align: center;
+  font-size: 13px; color: var(--text-secondary); cursor: pointer;
+  border-right: 1px solid var(--border); transition: all .15s;
+  white-space: nowrap;
+}
+.status-tab:last-child { border-right: none; }
+.status-tab.active { background: var(--green-dark); color: #fff; font-weight: 600; }
+.status-tab:hover:not(.active) { background: #F8F5F0; }
+.tab-count { font-size: 11px; opacity: .8; }
+
+/* 筛选栏 */
+.filter-bar {
+  background: #fff; border-radius: var(--radius-md); padding: 14px 20px;
+  border: 1px solid var(--border); margin-bottom: 16px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.filter-input { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none; font-family: inherit; min-width: 200px; }
+.filter-date { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none; font-family: inherit; width: 120px; }
+.filter-select { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none; background: #fff; cursor: pointer; font-family: inherit; }
+.filter-btn { height: 34px; padding: 0 20px; background: var(--green-dark); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; }
+.filter-reset { height: 34px; padding: 0 16px; background: #fff; color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; }
+
+/* 表格 */
+.table-card { background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+.table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.table-info { font-size: 13px; color: var(--text-muted); }
+.export-btn { height: 30px; padding: 0 14px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+
+table { width: 100%; border-collapse: collapse; }
+th { padding: 11px 16px; text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 600; background: #FAFAF8; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFAF8; cursor: pointer; }
+
+.order-no { font-weight: 600; color: var(--green-mid); font-family: monospace; }
+.user-cell { display: flex; flex-direction: column; }
+.user-name { font-weight: 500; }
+.user-phone { font-size: 11px; color: var(--text-muted); }
+.amount { font-weight: 700; color: var(--text-primary); }
+
+.action-btns { display: flex; gap: 6px; }
+.action-btn { padding: 4px 10px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); white-space: nowrap; }
+.action-btn.primary { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.action-btn.warning { border-color: var(--orange); color: var(--orange); }
+
+.pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--border); background: #FAFAF8; }
+.page-info { font-size: 13px; color: var(--text-muted); }
+.page-btns { display: flex; gap: 4px; }
+.page-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.page-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.page-btn.arrow { width: auto; padding: 0 12px; color: var(--text-secondary); }
+
+/* ===== 订单详情弹窗 ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal {
+  background: #fff; border-radius: var(--radius-md);
+  width: 720px; max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: #fff; z-index: 1;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--green-dark); }
+.modal-close { font-size: 20px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+.modal-close:hover { color: var(--text-primary); }
+
+.modal-body { padding: 24px; }
+.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.info-block { background: var(--bg); border-radius: var(--radius-sm); padding: 14px 16px; border: 1px solid var(--border); }
+.info-block-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 1px; }
+.info-row { display: flex; gap: 8px; font-size: 13px; padding: 3px 0; }
+.info-key { color: var(--text-muted); width: 70px; flex-shrink: 0; }
+.info-val { color: var(--text-primary); font-weight: 500; }
+.tracking-link { color: var(--green-mid); text-decoration: underline; cursor: pointer; }
+
+.modal-section-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+.order-items-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.order-items-table th { padding: 8px 12px; background: #FAFAF8; font-size: 12px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); text-align: left; }
+.order-items-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.order-items-table tr:last-child td { border-bottom: none; }
+
+.fee-summary { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 16px; border: 1px solid var(--border); margin-bottom: 20px; }
+.fee-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; color: var(--text-secondary); }
+.fee-row.total { font-size: 15px; font-weight: 700; color: var(--text-primary); padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
+.fee-row .discount { color: var(--red); }
+
+.ship-form { background: var(--bg); border-radius: var(--radius-sm); padding: 16px; border: 1px solid var(--border); }
+.ship-form-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ship-form-row:last-child { margin-bottom: 0; }
+.ship-label { font-size: 13px; color: var(--text-secondary); width: 70px; flex-shrink: 0; }
+.ship-select { flex: 1; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; outline: none; }
+.ship-input { flex: 1; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; outline: none; }
+.ship-btn { height: 36px; padding: 0 20px; background: var(--green-dark); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; white-space: nowrap; }
+
+.modal-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  background: #FAFAF8;
+}
+.modal-footer-left { display: flex; gap: 8px; }
+.modal-footer-right { display: flex; gap: 8px; }
+.footer-btn { height: 36px; padding: 0 16px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+.footer-btn.danger { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="topbar">
+  <div class="topbar-logo">🍃 <span>心悟茶</span> 管理后台</div>
+  <div class="topbar-right">
+    <span class="topbar-bell">🔔</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar">A</div>
+      <span>admin@xinwucha.com</span>
+      <span>▾</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">核心功能</div>
+      <a href="admin-02-dashboard.html" class="nav-item"><span class="nav-icon">📊</span> 数据看板</a>
+      <a href="admin-03-products.html" class="nav-item"><span class="nav-icon">🛍</span> 商品管理</a>
+      <a href="admin-04-orders.html" class="nav-item active"><span class="nav-icon">📦</span> 订单管理<span class="nav-badge">14</span></a>
+      <a href="admin-05-users.html" class="nav-item"><span class="nav-icon">👥</span> 用户管理</a>
+      <a href="admin-06-banners.html" class="nav-item"><span class="nav-icon">🖼</span> Banner 管理</a>
+      <a href="admin-07-categories.html" class="nav-item"><span class="nav-icon">📂</span> 分类管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">运营工具</div>
+      <a href="admin-06-banners.html" class="nav-item "><span class="nav-icon">🖼</span> Banner 管理</a>
+      <a href="admin-07-categories.html" class="nav-item "><span class="nav-icon">📂</span> 分类管理</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">系统</div>
+      <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> 系统设置</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-title">订单管理</div>
+
+    <!-- 状态 Tab -->
+    <div class="status-tabs">
+      <div class="status-tab active">全部<br><span class="tab-count">(312)</span></div>
+      <div class="status-tab">待发货<br><span class="tab-count">(14)</span></div>
+      <div class="status-tab">已发货<br><span class="tab-count">(47)</span></div>
+      <div class="status-tab">已完成<br><span class="tab-count">(198)</span></div>
+      <div class="status-tab">退款申请<br><span class="tab-count">(5)</span></div>
+      <div class="status-tab">已取消<br><span class="tab-count">(18)</span></div>
+      <div class="status-tab">已退款<br><span class="tab-count">(7)</span></div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">搜索</span>
+        <input class="filter-input" type="text" placeholder="订单号 / 用户姓名 / 手机号">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">日期</span>
+        <input class="filter-date" type="date" value="2026-04-01">
+        <span style="color:var(--text-muted)">~</span>
+        <input class="filter-date" type="date" value="2026-04-10">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">排序</span>
+        <select class="filter-select">
+          <option>最新下单</option>
+          <option>金额从高到低</option>
+          <option>金额从低到高</option>
+        </select>
+      </div>
+      <button class="filter-btn">查询</button>
+      <button class="filter-reset">重置</button>
+    </div>
+
+    <!-- 表格 -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="table-info">共 312 条订单 &nbsp;|&nbsp; 筛选期间总金额：¥ 89,432</div>
+        <button class="export-btn">导出 Excel</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>订单号</th>
+            <th>下单时间</th>
+            <th>用户</th>
+            <th>商品</th>
+            <th>金额</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr onclick="document.getElementById('orderModal').style.display='flex'">
+            <td><span class="order-no">20260001</span></td>
+            <td>2026-04-10 14:32</td>
+            <td><div class="user-cell"><span class="user-name">李**</span><span class="user-phone">138****8888</span></div></td>
+            <td>西湖龙井 × 1 等 3 件</td>
+            <td><span class="amount">¥1,232</span></td>
+            <td><span class="tag tag-orange">待发货</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary">查看详情</button>
+                <button class="action-btn warning">发货</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="order-no">20260002</span></td>
+            <td>2026-04-10 13:15</td>
+            <td><div class="user-cell"><span class="user-name">王**</span><span class="user-phone">139****6666</span></div></td>
+            <td>武夷岩茶 × 1</td>
+            <td><span class="amount">¥388</span></td>
+            <td><span class="tag tag-orange">待发货</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary">查看详情</button>
+                <button class="action-btn warning">发货</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="order-no">20260003</span></td>
+            <td>2026-04-09 10:08</td>
+            <td><div class="user-cell"><span class="user-name">张**</span><span class="user-phone">137****5555</span></div></td>
+            <td>安吉白茶 × 2 等 2 件</td>
+            <td><span class="amount">¥396</span></td>
+            <td><span class="tag tag-blue">已发货</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary">查看详情</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="order-no">20260004</span></td>
+            <td>2026-04-08 09:22</td>
+            <td><div class="user-cell"><span class="user-name">赵**</span><span class="user-phone">136****4444</span></div></td>
+            <td>云南普洱 × 1</td>
+            <td><span class="amount">¥168</span></td>
+            <td><span class="tag tag-red">退款申请</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary">查看详情</button>
+                <button class="action-btn" style="border-color:var(--green-mid);color:var(--green-mid)">同意退款</button>
+                <button class="action-btn warning">拒绝</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="order-no">20260005</span></td>
+            <td>2026-04-07 16:44</td>
+            <td><div class="user-cell"><span class="user-name">陈**</span><span class="user-phone">135****3333</span></div></td>
+            <td>茉莉花茶 × 3</td>
+            <td><span class="amount">¥264</span></td>
+            <td><span class="tag tag-green">已完成</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="action-btn primary">查看详情</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <div class="page-info">共 312 条 &nbsp;|&nbsp; 第 1 / 32 页</div>
+        <div class="page-btns">
+          <button class="page-btn arrow">← 上一页</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">…</button>
+          <button class="page-btn">32</button>
+          <button class="page-btn arrow">下一页 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 订单详情弹窗 -->
+<div class="modal-overlay" id="orderModal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">订单详情 &nbsp;#20260001</span>
+      <span class="modal-close" onclick="document.getElementById('orderModal').style.display='none'">×</span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="info-block">
+          <div class="info-block-title">收货信息</div>
+          <div class="info-row"><span class="info-key">姓名</span><span class="info-val">李明</span></div>
+          <div class="info-row"><span class="info-key">手机</span><span class="info-val">138****8888</span></div>
+          <div class="info-row"><span class="info-key">地址</span><span class="info-val">浙江省杭州市西湖区文三路 XX 号</span></div>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">订单信息</div>
+          <div class="info-row"><span class="info-key">下单时间</span><span class="info-val">2026-04-10 14:32</span></div>
+          <div class="info-row"><span class="info-key">支付方式</span><span class="info-val">微信支付</span></div>
+          <div class="info-row"><span class="info-key">当前状态</span><span class="info-val"><span class="tag tag-orange">待发货</span></span></div>
+        </div>
+      </div>
+
+      <div class="modal-section-title">商品清单</div>
+      <table class="order-items-table">
+        <thead>
+          <tr><th>商品名称</th><th>规格</th><th>单价</th><th>数量</th><th>小计</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>西湖龙井 特级明前</td><td>50g · 简装</td><td>¥268</td><td>× 1</td><td>¥268</td></tr>
+          <tr><td>武夷岩茶 大红袍</td><td>100g · 礼盒装</td><td>¥418</td><td>× 2</td><td>¥836</td></tr>
+          <tr><td>云南普洱 陈年饼茶</td><td>357g · 简装</td><td>¥168</td><td>× 1</td><td>¥168</td></tr>
+        </tbody>
+      </table>
+
+      <div class="fee-summary">
+        <div class="fee-row"><span>商品合计</span><span>¥1,272.00</span></div>
+        <div class="fee-row"><span>运费</span><span>¥12.00</span></div>
+        <div class="fee-row"><span>优惠券</span><span class="discount">-¥50.00</span></div>
+        <div class="fee-row"><span>积分抵扣</span><span class="discount">-¥2.00</span></div>
+        <div class="fee-row total"><span>实付金额</span><span style="color:var(--red)">¥1,232.00</span></div>
+      </div>
+
+      <div class="modal-section-title">发货操作</div>
+      <div class="ship-form">
+        <div class="ship-form-row">
+          <span class="ship-label">快递公司</span>
+          <select class="ship-select">
+            <option>顺丰速运</option>
+            <option>中通快递</option>
+            <option>圆通速递</option>
+            <option>韵达快递</option>
+            <option>申通快递</option>
+          </select>
+        </div>
+        <div class="ship-form-row">
+          <span class="ship-label">快递单号</span>
+          <input class="ship-input" type="text" placeholder="请输入快递单号">
+          <button class="ship-btn">确认发货</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-left">
+        <button class="footer-btn">打印发货单</button>
+        <button class="footer-btn danger">申请退款</button>
+      </div>
+      <div class="modal-footer-right">
+        <button class="footer-btn" onclick="document.getElementById('orderModal').style.display='none'">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

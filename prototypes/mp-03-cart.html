@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>购物车 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 80px; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-title { font-size: 17px; font-weight: 600; }
+.nav-edit { font-size: 14px; cursor: pointer; }
+
+/* 店铺组 */
+.store-group { background: #fff; margin-top: 8px; border-radius: var(--radius-md); overflow: hidden; }
+.store-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--green-dark);
+}
+.store-header::before { content: '🏪'; font-size: 16px; }
+
+/* 购物车商品行 */
+.cart-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.cart-item:last-child { border-bottom: none; }
+.cart-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--green-mid);
+  background: var(--green-mid);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; flex-shrink: 0; cursor: pointer;
+}
+.cart-img {
+  width: 72px; height: 72px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #e8f4ec, #c8e6d4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; flex-shrink: 0;
+}
+.cart-info { flex: 1; min-width: 0; }
+.cart-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-spec { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.cart-bottom { display: flex; align-items: center; justify-content: space-between; }
+.cart-price { font-size: 16px; font-weight: 700; color: var(--red); }
+.qty-ctrl { display: flex; align-items: center; }
+.qty-btn {
+  width: 26px; height: 26px; border: 1px solid var(--border);
+  background: #fff; font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.qty-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.qty-btn:last-child  { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.qty-val {
+  width: 34px; height: 26px;
+  border: 1px solid var(--border); border-left: none; border-right: none;
+  text-align: center; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* 凑单推荐 */
+.upsell-section { background: #fff; margin-top: 8px; padding: 12px 16px; }
+.upsell-header { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+.upsell-header span { color: var(--red); font-weight: 600; }
+.upsell-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.upsell-scroll::-webkit-scrollbar { display: none; }
+.upsell-card {
+  flex-shrink: 0; width: 100px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.upsell-img {
+  width: 100%; height: 70px;
+  background: linear-gradient(135deg, #f0f4e8, #dce8c8);
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+}
+.upsell-info { padding: 6px; }
+.upsell-name { font-size: 11px; color: var(--text-primary); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upsell-price { font-size: 12px; font-weight: 700; color: var(--red); }
+.upsell-add {
+  width: 100%; height: 24px; background: var(--green-dark); color: #fff;
+  border: none; font-size: 11px; cursor: pointer; margin-top: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* 优惠券 */
+.coupon-section {
+  background: #fff; margin-top: 8px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.coupon-icon { font-size: 18px; }
+.coupon-text { flex: 1; font-size: 13px; }
+.coupon-text strong { color: var(--red); }
+.coupon-btn {
+  padding: 4px 12px; border: 1px solid var(--red);
+  color: var(--red); border-radius: var(--radius-lg);
+  font-size: 12px; cursor: pointer;
+}
+
+/* 费用明细 */
+.fee-section { background: #fff; margin-top: 8px; padding: 14px 16px; }
+.fee-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.fee-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.fee-row.total { font-size: 15px; font-weight: 700; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+.fee-row .discount { color: var(--red); }
+
+/* 结算栏 */
+.checkout-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 375px; display: flex; align-items: center;
+  background: #fff; border-top: 1px solid var(--border);
+  padding: 10px 16px; gap: 12px;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+}
+.checkout-select { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.checkout-check {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--green-mid); background: var(--green-mid);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; cursor: pointer;
+}
+.checkout-total { flex: 1; }
+.checkout-total .label { font-size: 12px; color: var(--text-muted); }
+.checkout-total .amount { font-size: 18px; font-weight: 700; color: var(--red); }
+.checkout-btn {
+  height: 44px; padding: 0 20px;
+  background: var(--green-dark); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span style="font-size:20px;cursor:pointer" onclick="history.back()">←</span>
+  <span class="nav-title">购物车</span>
+  <span class="nav-edit">编辑</span>
+</div>
+
+<!-- 商品列表 -->
+<div class="store-group">
+  <div class="store-header">心悟茶自营</div>
+
+  <div class="cart-item">
+    <div class="cart-check">✓</div>
+    <div class="cart-img">🍵</div>
+    <div class="cart-info">
+      <div class="cart-name">西湖龙井 特级明前</div>
+      <div class="cart-spec">规格：50g · 简装</div>
+      <div class="cart-bottom">
+        <span class="cart-price">¥268</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <div class="qty-val">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-item">
+    <div class="cart-check">✓</div>
+    <div class="cart-img" style="background:linear-gradient(135deg,#f4ece8,#e6d0c8)">🍂</div>
+    <div class="cart-info">
+      <div class="cart-name">武夷岩茶 大红袍</div>
+      <div class="cart-spec">规格：100g · 礼盒装</div>
+      <div class="cart-bottom">
+        <span class="cart-price">¥418</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <div class="qty-val">2</div>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-item">
+    <div class="cart-check">✓</div>
+    <div class="cart-img" style="background:linear-gradient(135deg,#f4ede0,#e8d4b8)">🫙</div>
+    <div class="cart-info">
+      <div class="cart-name">云南普洱 陈年饼茶</div>
+      <div class="cart-spec">规格：357g · 简装</div>
+      <div class="cart-bottom">
+        <span class="cart-price">¥168</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <div class="qty-val">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 凑单推荐 -->
+<div class="upsell-section">
+  <div class="upsell-header">再购 <span>¥114</span> 可享满600免运费</div>
+  <div class="upsell-scroll">
+    <div class="upsell-card">
+      <div class="upsell-img">🌱</div>
+      <div class="upsell-info">
+        <div class="upsell-name">安吉白茶</div>
+        <div class="upsell-price">¥198</div>
+        <button class="upsell-add">+ 加入</button>
+      </div>
+    </div>
+    <div class="upsell-card">
+      <div class="upsell-img" style="background:linear-gradient(135deg,#f8f0e8,#f0e0c8)">🌸</div>
+      <div class="upsell-info">
+        <div class="upsell-name">茉莉花茶</div>
+        <div class="upsell-price">¥88</div>
+        <button class="upsell-add">+ 加入</button>
+      </div>
+    </div>
+    <div class="upsell-card">
+      <div class="upsell-img" style="background:linear-gradient(135deg,#ece8f4,#d0c8e6)">🫖</div>
+      <div class="upsell-info">
+        <div class="upsell-name">铁观音</div>
+        <div class="upsell-price">¥128</div>
+        <button class="upsell-add">+ 加入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 优惠券 -->
+<div class="coupon-section">
+  <span class="coupon-icon">🎫</span>
+  <span class="coupon-text"><strong>满500减50</strong> 优惠券可用</span>
+  <div class="coupon-btn">点击领取</div>
+</div>
+
+<!-- 费用明细 -->
+<div class="fee-section">
+  <div class="fee-title">费用明细</div>
+  <div class="fee-row"><span>商品合计</span><span>¥1,022.00</span></div>
+  <div class="fee-row"><span>运费</span><span>¥12.00</span></div>
+  <div class="fee-row"><span>优惠券</span><span class="discount">-¥50.00</span></div>
+  <div class="fee-row total"><span>实付金额</span><span style="color:var(--red)">¥984.00</span></div>
+</div>
+
+<!-- 结算栏 -->
+<div class="checkout-bar">
+  <div class="checkout-select">
+    <div class="checkout-check">✓</div>
+    <span>全选</span>
+  </div>
+  <div class="checkout-total">
+    <div class="label">合计</div>
+    <div class="amount">¥984.00</div>
+  </div>
+  <button class="checkout-btn" onclick="location.href='mp-04-checkout.html'">去结算 (3)</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>登录 · 心悟茶管理后台</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0e2318 0%, #1A3A2A 50%, #2D5A3D 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  position: relative; overflow: hidden;
+}
+/* 背景装饰 */
+body::before {
+  content: '🍃';
+  position: fixed; font-size: 400px; opacity: .04;
+  top: -80px; right: -80px; pointer-events: none;
+}
+body::after {
+  content: '🍵';
+  position: fixed; font-size: 300px; opacity: .04;
+  bottom: -60px; left: -60px; pointer-events: none;
+}
+
+.login-card {
+  width: 420px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.4);
+  overflow: hidden;
+  position: relative; z-index: 1;
+}
+
+.card-header {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+  padding: 36px 40px 28px;
+  text-align: center; color: #fff;
+}
+.card-logo { font-size: 40px; margin-bottom: 10px; }
+.card-title { font-size: 22px; font-weight: 700; letter-spacing: 2px; margin-bottom: 4px; }
+.card-subtitle { font-size: 12px; opacity: .7; letter-spacing: 1px; }
+.gold-line {
+  width: 40px; height: 2px; background: var(--gold);
+  margin: 12px auto 0; border-radius: 1px;
+}
+
+.card-body { padding: 32px 40px; }
+
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input {
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--text-primary); outline: none;
+  transition: border-color .15s; background: var(--bg);
+  font-family: inherit;
+}
+.form-input:focus { border-color: var(--green-mid); background: #fff; }
+.form-input::placeholder { color: var(--text-muted); }
+
+.input-wrap { position: relative; }
+.input-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; cursor: pointer; color: var(--text-muted);
+}
+
+.form-options {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; font-size: 13px;
+}
+.remember { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-secondary); }
+.remember input { accent-color: var(--green-dark); }
+.forgot { color: var(--green-mid); text-decoration: none; }
+.forgot:hover { text-decoration: underline; }
+
+.login-btn {
+  width: 100%; height: 46px;
+  background: var(--green-dark); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  letter-spacing: 4px; transition: background .15s;
+}
+.login-btn:hover { background: var(--green-mid); }
+
+.error-msg {
+  background: #FDEAEA; border: 1px solid #F5C6C6;
+  color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; margin-bottom: 16px; display: none;
+}
+
+.card-footer {
+  padding: 14px 40px 20px;
+  text-align: center; font-size: 12px; color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="login-card">
+  <div class="card-header">
+    <div class="card-logo">🍃</div>
+    <div class="card-title">心悟茶 · 管理后台</div>
+    <div class="card-subtitle">XINWUCHA ADMIN PORTAL</div>
+    <div class="gold-line"></div>
+  </div>
+
+  <div class="card-body">
+    <!-- 错误提示（示例状态） -->
+    <div class="error-msg">账号或密码错误，还可尝试 4 次</div>
+
+    <div class="form-group">
+      <label class="form-label">管理员账号</label>
+      <input class="form-input" type="text" placeholder="请输入账号" value="admin">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">登录密码</label>
+      <div class="input-wrap">
+        <input class="form-input" type="password" placeholder="请输入密码" value="••••••••">
+        <span class="input-icon">👁</span>
+      </div>
+    </div>
+
+    <div class="form-options">
+      <label class="remember">
+        <input type="checkbox" id="remember-me" checked> 记住账号
+      </label>
+      <a href="#" class="forgot">忘记密码？</a>
+    </div>
+
+    <button class="login-btn" id="login-btn">登 录</button>
+  </div>
+
+  <div class="card-footer">
+    v1.0.0 &nbsp;·&nbsp; © 2026 心悟茶 &nbsp;·&nbsp; 仅供内部使用
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  const loginBtn = document.getElementById('login-btn');
+  const inputs = document.querySelectorAll('.form-input');
+  const errorMsg = document.querySelector('.error-msg');
+
+  // 如果之前记住了账号，自动填充
+  const savedUsername = localStorage.getItem('remember_username');
+  if (savedUsername) {
+    inputs[0].value = savedUsername;
+    document.getElementById('remember-me').checked = true;
+  }
+
+  loginBtn.addEventListener('click', async () => {
+    const username = inputs[0].value.trim();
+    const password = inputs[1].value.trim();
+    const rememberMe = document.getElementById('remember-me').checked;
+
+    if (!username || !password) {
+      errorMsg.textContent = '请输入账号和密码';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = '登录中...';
+    errorMsg.style.display = 'none';
+
+    try {
+      const data = await fetchAPI('/auth/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
+      });
+      
+      // 保存 token
+      localStorage.setItem('admin_token', data.access_token);
+      
+      // 记住账号
+      if (rememberMe) {
+        localStorage.setItem('remember_username', username);
+      } else {
+        localStorage.removeItem('remember_username');
+      }
+      
+      // 跳转到看板
+      window.location.href = 'admin-02-dashboard.html';
+    } catch (err) {
+      errorMsg.textContent = err.message || '登录失败，请检查账号密码';
+      errorMsg.style.display = 'block';
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = '登 录';
+    }
+  });
+</script>
+
+</body>
+</html>

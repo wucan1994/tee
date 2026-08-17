@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>品类 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 60px; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-title { font-size: 17px; font-weight: 600; }
+
+/* 搜索栏 */
+.search-bar {
+  margin: 10px 16px;
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 8px 14px;
+  color: var(--text-muted); font-size: 14px;
+}
+
+/* 两栏布局 */
+.cat-layout { display: flex; height: calc(100vh - 120px); overflow: hidden; }
+
+/* 左侧分类列表 */
+.cat-sidebar {
+  width: 90px; background: #fff; border-right: 1px solid var(--border);
+  overflow-y: auto; flex-shrink: 0;
+}
+.cat-sidebar-item {
+  padding: 14px 8px; text-align: center; font-size: 12px;
+  color: var(--text-secondary); cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+}
+.cat-sidebar-item .cat-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.cat-sidebar-item:hover { background: #F8F5F0; color: var(--green-dark); }
+.cat-sidebar-item.active {
+  background: var(--bg); color: var(--green-dark);
+  font-weight: 600; border-left-color: var(--green-dark);
+}
+
+/* 右侧商品区 */
+.cat-content { flex: 1; overflow-y: auto; padding: 12px; }
+
+.cat-banner {
+  border-radius: var(--radius-md); overflow: hidden; margin-bottom: 12px;
+  height: 80px; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; color: #fff;
+}
+.cat-banner-text h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.cat-banner-text p { font-size: 11px; opacity: .75; }
+.cat-banner-icon { font-size: 40px; opacity: .6; }
+
+.sub-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sub-cat-tag {
+  padding: 5px 12px; border-radius: var(--radius-lg);
+  font-size: 12px; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary); cursor: pointer;
+  transition: all .15s;
+}
+.sub-cat-tag.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.sub-cat-tag:hover:not(.active) { border-color: var(--green-light); color: var(--green-dark); }
+
+.section-label {
+  font-size: 13px; font-weight: 600; color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.product-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); overflow: hidden; cursor: pointer;
+}
+.product-card:hover { box-shadow: var(--shadow-sm); }
+.product-img {
+  width: 100%; height: 110px;
+  background: linear-gradient(135deg, #e8f4ec 0%, #c8e6d4 100%);
+  display: flex; align-items: center; justify-content: center; font-size: 40px;
+}
+.product-info { padding: 8px; }
+.product-name { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.product-spec { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.product-price { font-size: 14px; font-weight: 700; color: var(--red); }
+.product-price-orig { font-size: 10px; color: var(--text-muted); text-decoration: line-through; margin-left: 3px; }
+
+/* 底部 Tab */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 375px; display: flex;
+  background: #fff; border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 8px rgba(0,0,0,.06);
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0 10px; font-size: 10px; color: var(--text-muted);
+  cursor: pointer; text-decoration: none;
+}
+.tab-item.active { color: var(--green-dark); }
+.tab-item .tab-icon { font-size: 22px; margin-bottom: 2px; }
+.tab-badge { position: relative; display: inline-block; }
+.tab-badge::after {
+  content: '2'; position: absolute; top: -4px; right: -8px;
+  background: var(--red); color: #fff; font-size: 9px;
+  width: 14px; height: 14px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span style="font-size:20px;cursor:pointer" onclick="history.back()">←</span>
+  <span class="nav-title">品类</span>
+  <span style="font-size:20px">🔍</span>
+</div>
+
+<div class="search-bar">
+  <span>🔍</span>
+  <span>搜索茶叶、茶具...</span>
+</div>
+
+<div class="cat-layout">
+  <!-- 左侧分类 -->
+  <div class="cat-sidebar">
+    <div class="cat-sidebar-item active" onclick="switchCat(this,'green')">
+      <span class="cat-icon">🍃</span>绿茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'red')">
+      <span class="cat-icon">🌹</span>红茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'oolong')">
+      <span class="cat-icon">🌿</span>乌龙茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'white')">
+      <span class="cat-icon">☁️</span>白茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'puer')">
+      <span class="cat-icon">🟤</span>普洱茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'flower')">
+      <span class="cat-icon">🌸</span>花茶
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'gift')">
+      <span class="cat-icon">🎁</span>礼盒
+    </div>
+    <div class="cat-sidebar-item" onclick="switchCat(this,'teaware')">
+      <span class="cat-icon">🫖</span>茶具
+    </div>
+  </div>
+
+  <!-- 右侧内容 -->
+  <div class="cat-content" id="catContent">
+    <!-- 绿茶默认内容 -->
+    <div class="cat-banner">
+      <div class="cat-banner-text">
+        <h3>绿茶精选</h3>
+        <p>明前采摘 · 清香鲜爽</p>
+      </div>
+      <span class="cat-banner-icon">🍃</span>
+    </div>
+
+    <div class="sub-cats">
+      <span class="sub-cat-tag active">全部</span>
+      <span class="sub-cat-tag">西湖龙井</span>
+      <span class="sub-cat-tag">碧螺春</span>
+      <span class="sub-cat-tag">安吉白茶</span>
+      <span class="sub-cat-tag">黄山毛峰</span>
+    </div>
+
+    <div class="section-label">共 28 件商品</div>
+    <div class="product-grid">
+      <div class="product-card" onclick="location.href='mp-02-product.html'">
+        <div class="product-img">🍵</div>
+        <div class="product-info">
+          <div class="product-name">西湖龙井</div>
+          <div class="product-spec">特级 · 50g</div>
+          <div><span class="product-price">¥268</span><span class="product-price-orig">¥320</span></div>
+        </div>
+      </div>
+      <div class="product-card" onclick="location.href='mp-02-product.html'">
+        <div class="product-img" style="background:linear-gradient(135deg,#f0f4e8,#dce8c8)">🌱</div>
+        <div class="product-info">
+          <div class="product-name">安吉白茶</div>
+          <div class="product-spec">明前 · 100g</div>
+          <div><span class="product-price">¥198</span><span class="product-price-orig">¥240</span></div>
+        </div>
+      </div>
+      <div class="product-card" onclick="location.href='mp-02-product.html'">
+        <div class="product-img" style="background:linear-gradient(135deg,#eaf4e8,#c8e0c8)">🫖</div>
+        <div class="product-info">
+          <div class="product-name">碧螺春</div>
+          <div class="product-spec">一级 · 50g</div>
+          <div><span class="product-price">¥158</span><span class="product-price-orig">¥188</span></div>
+        </div>
+      </div>
+      <div class="product-card" onclick="location.href='mp-02-product.html'">
+        <div class="product-img" style="background:linear-gradient(135deg,#f4f8e8,#e0eccc)">🌿</div>
+        <div class="product-info">
+          <div class="product-name">黄山毛峰</div>
+          <div class="product-spec">特级 · 100g</div>
+          <div><span class="product-price">¥228</span><span class="product-price-orig">¥280</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部 Tab -->
+<div class="tab-bar">
+  <a href="mp-01-home.html" class="tab-item">
+    <span class="tab-icon">🏠</span>首页
+  </a>
+  <a href="mp-03-cart.html" class="tab-item">
+    <span class="tab-badge"><span class="tab-icon">🛒</span></span>购物车
+  </a>
+  <a href="mp-05-profile.html" class="tab-item">
+    <span class="tab-icon">👤</span>我的
+  </a>
+</div>
+
+<script>
+const catData = {
+  green:   { title:'绿茶精选', sub:'明前采摘 · 清香鲜爽', icon:'🍃', tags:['全部','西湖龙井','碧螺春','安吉白茶','黄山毛峰'], count:28 },
+  red:     { title:'红茶精选', sub:'醇厚甘甜 · 暖胃养身', icon:'🌹', tags:['全部','正山小种','金骏眉','滇红','祁门红茶'], count:15 },
+  oolong:  { title:'乌龙茶精选', sub:'岩骨花香 · 回甘悠长', icon:'🌿', tags:['全部','大红袍','铁观音','凤凰单丛','台湾高山'], count:12 },
+  white:   { title:'白茶精选', sub:'清淡甘甜 · 自然清香', icon:'☁️', tags:['全部','白毫银针','白牡丹','寿眉','贡眉'], count:8 },
+  puer:    { title:'普洱茶精选', sub:'陈香醇厚 · 越陈越香', icon:'🟤', tags:['全部','生茶','熟茶','老茶头','茶饼'], count:10 },
+  flower:  { title:'花茶精选', sub:'花香四溢 · 养颜美容', icon:'🌸', tags:['全部','茉莉花茶','玫瑰花茶','桂花茶','菊花茶'], count:6 },
+  gift:    { title:'礼盒套装', sub:'精致包装 · 送礼首选', icon:'🎁', tags:['全部','春茶礼盒','商务礼盒','节日礼盒','定制礼盒'], count:5 },
+  teaware: { title:'茶具精选', sub:'匠心工艺 · 品茗之器', icon:'🫖', tags:['全部','紫砂壶','盖碗','茶杯','茶盘'], count:16 },
+};
+
+const productEmojis = {
+  green:   [['🍵','西湖龙井','特级·50g','¥268','¥320'],['🌱','安吉白茶','明前·100g','¥198','¥240'],['🫖','碧螺春','一级·50g','¥158','¥188'],['🌿','黄山毛峰','特级·100g','¥228','¥280']],
+  red:     [['🍂','正山小种','特级·50g','¥188','¥228'],['✨','金骏眉','特级·50g','¥368','¥420'],['🌹','滇红','一级·100g','¥128','¥158'],['🍁','祁门红茶','特级·50g','¥218','¥260']],
+  oolong:  [['🌿','大红袍','特级·100g','¥388','¥460'],['🍃','铁观音','清香·100g','¥168','¥200'],['🌺','凤凰单丛','蜜兰香·50g','¥258','¥300'],['🏔','台湾高山','梨山·75g','¥328','¥380']],
+  white:   [['🌾','白毫银针','特级·50g','¥298','¥360'],['🌸','白牡丹','一级·100g','¥168','¥200'],['☁️','寿眉','散茶·200g','¥88','¥108'],['🌼','贡眉','特级·100g','¥128','¥158']],
+  puer:    [['🟤','云南生茶','357g饼','¥168','¥200'],['🫙','云南熟茶','357g饼','¥148','¥180'],['🍫','老茶头','散茶·200g','¥198','¥240'],['🎯','班章古树','100g','¥588','¥680']],
+  flower:  [['🌸','茉莉花茶','特级·100g','¥68','¥88'],['🌹','玫瑰花茶','散装·50g','¥58','¥72'],['🌼','桂花茶','散装·50g','¥48','¥60'],['🌻','菊花茶','胎菊·30g','¥38','¥48']],
+  gift:    [['🎁','春茶礼盒','四款·200g','¥388','¥460'],['🎀','商务礼盒','六款·300g','¥588','¥680'],['🎊','节日礼盒','八款·400g','¥788','¥880'],['💝','定制礼盒','可定制','¥688','¥800']],
+  teaware: [['🫖','紫砂壶','宜兴·200ml','¥368','¥420'],['🍵','盖碗','白瓷·150ml','¥128','¥158'],['🥤','品茗杯','汝窑·50ml','¥88','¥108'],['🪵','茶盘','竹制·40cm','¥168','¥200']],
+};
+
+const bgColors = [
+  'linear-gradient(135deg,#e8f4ec,#c8e6d4)',
+  'linear-gradient(135deg,#f4ece8,#e6d0c8)',
+  'linear-gradient(135deg,#f0f4e8,#dce8c8)',
+  'linear-gradient(135deg,#f4ede0,#e8d4b8)',
+];
+
+function switchCat(el, key) {
+  document.querySelectorAll('.cat-sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const d = catData[key];
+  const prods = productEmojis[key];
+  const tagsHtml = d.tags.map((t,i) => `<span class="sub-cat-tag${i===0?' active':''}" onclick="switchSubCat(this)">${t}</span>`).join('');
+  const prodsHtml = prods.map((p,i) => `
+    <div class="product-card" onclick="location.href='mp-02-product.html'">
+      <div class="product-img" style="background:${bgColors[i%4]}">${p[0]}</div>
+      <div class="product-info">
+        <div class="product-name">${p[1]}</div>
+        <div class="product-spec">${p[2]}</div>
+        <div><span class="product-price">${p[3]}</span><span class="product-price-orig">${p[4]}</span></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('catContent').innerHTML = `
+    <div class="cat-banner">
+      <div class="cat-banner-text"><h3>${d.title}</h3><p>${d.sub}</p></div>
+      <span class="cat-banner-icon">${d.icon}</span>
+    </div>
+    <div class="sub-cats">${tagsHtml}</div>
+    <div class="section-label">共 ${d.count} 件商品</div>
+    <div class="product-grid">${prodsHtml}</div>`;
+}
+
+function switchSubCat(el) {
+  el.closest('.sub-cats').querySelectorAll('.sub-cat-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

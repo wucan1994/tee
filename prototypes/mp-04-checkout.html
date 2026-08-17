@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>确认订单 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 72px; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-title { font-size: 17px; font-weight: 600; }
+
+.section { background: #fff; margin-top: 8px; border-radius: var(--radius-md); overflow: hidden; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-size: 14px; font-weight: 600; color: var(--green-dark);
+}
+.section-header .arrow { color: var(--text-muted); font-size: 16px; }
+
+/* 地址 */
+.address-block { padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; }
+.address-icon { font-size: 20px; margin-top: 2px; }
+.address-info { flex: 1; }
+.address-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.address-phone { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+.address-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.address-arrow { font-size: 18px; color: var(--text-muted); align-self: center; }
+
+/* 商品行 */
+.order-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.order-item:last-child { border-bottom: none; }
+.order-img {
+  width: 64px; height: 64px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #e8f4ec, #c8e6d4);
+  display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;
+}
+.order-info { flex: 1; }
+.order-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.order-spec { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.order-price-row { display: flex; justify-content: space-between; align-items: center; }
+.order-price { font-size: 15px; font-weight: 700; color: var(--red); }
+.order-qty { font-size: 13px; color: var(--text-muted); }
+
+/* 配送方式 */
+.shipping-options { padding: 12px 16px; }
+.shipping-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.shipping-option:last-child { border-bottom: none; }
+.radio {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.radio.active { border-color: var(--green-dark); }
+.radio.active::after {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green-dark);
+}
+.shipping-info { flex: 1; }
+.shipping-name { font-size: 14px; font-weight: 500; }
+.shipping-desc { font-size: 12px; color: var(--text-muted); }
+.shipping-price { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+/* 优惠行 */
+.promo-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-size: 14px; cursor: pointer;
+}
+.promo-row:last-child { border-bottom: none; }
+.promo-label { color: var(--text-secondary); }
+.promo-value { display: flex; align-items: center; gap: 4px; color: var(--text-primary); }
+.promo-value .discount { color: var(--red); }
+.promo-arrow { color: var(--text-muted); }
+
+/* 备注 */
+.remark-section { padding: 12px 16px; }
+.remark-input {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text-muted);
+  background: var(--bg); resize: none; outline: none;
+  font-family: inherit;
+}
+
+/* 费用 */
+.fee-section { padding: 14px 16px; }
+.fee-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: var(--text-secondary); }
+.fee-row.total {
+  font-size: 16px; font-weight: 700; color: var(--text-primary);
+  padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px;
+}
+.fee-row .discount { color: var(--red); }
+
+/* 提交栏 */
+.submit-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 375px; display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border-top: 1px solid var(--border);
+  padding: 10px 16px; box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+}
+.submit-total { font-size: 13px; color: var(--text-secondary); }
+.submit-total .amount { font-size: 20px; font-weight: 700; color: var(--red); }
+.submit-btn {
+  height: 44px; padding: 0 28px;
+  background: var(--green-dark); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span style="font-size:20px;cursor:pointer" onclick="history.back()">←</span>
+  <span class="nav-title">确认订单</span>
+  <span></span>
+</div>
+
+<!-- 收货地址 -->
+<div class="section">
+  <div class="address-block">
+    <span class="address-icon">📍</span>
+    <div class="address-info">
+      <div class="address-name">李明 &nbsp;<span style="font-size:13px;font-weight:400;color:var(--text-secondary)">138****8888</span></div>
+      <div class="address-detail">浙江省杭州市西湖区文三路 XX 号 XX 室</div>
+      <div style="margin-top:6px"><span class="tag tag-green">默认</span></div>
+    </div>
+    <span class="address-arrow" style="cursor:pointer">›</span>
+  </div>
+</div>
+
+<!-- 商品清单 -->
+<div class="section" style="margin-top:8px">
+  <div class="section-header">商品清单</div>
+  <div class="order-item">
+    <div class="order-img">🍵</div>
+    <div class="order-info">
+      <div class="order-name">西湖龙井 特级明前</div>
+      <div class="order-spec">规格：50g · 简装</div>
+      <div class="order-price-row">
+        <span class="order-price">¥268.00</span>
+        <span class="order-qty">× 1</span>
+      </div>
+    </div>
+  </div>
+  <div class="order-item">
+    <div class="order-img" style="background:linear-gradient(135deg,#f4ece8,#e6d0c8)">🍂</div>
+    <div class="order-info">
+      <div class="order-name">武夷岩茶 大红袍</div>
+      <div class="order-spec">规格：100g · 礼盒装</div>
+      <div class="order-price-row">
+        <span class="order-price">¥418.00</span>
+        <span class="order-qty">× 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="order-item">
+    <div class="order-img" style="background:linear-gradient(135deg,#f4ede0,#e8d4b8)">🫙</div>
+    <div class="order-info">
+      <div class="order-name">云南普洱 陈年饼茶</div>
+      <div class="order-spec">规格：357g · 简装</div>
+      <div class="order-price-row">
+        <span class="order-price">¥168.00</span>
+        <span class="order-qty">× 1</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 配送方式 -->
+<div class="section" style="margin-top:8px">
+  <div class="section-header">配送方式</div>
+  <div class="shipping-options">
+    <div class="shipping-option">
+      <div class="radio active"></div>
+      <div class="shipping-info">
+        <div class="shipping-name">顺丰速运</div>
+        <div class="shipping-desc">预计 2-3 个工作日送达</div>
+      </div>
+      <span class="shipping-price">¥12</span>
+    </div>
+    <div class="shipping-option">
+      <div class="radio"></div>
+      <div class="shipping-info">
+        <div class="shipping-name">普通快递</div>
+        <div class="shipping-desc">预计 5-7 个工作日送达</div>
+      </div>
+      <span class="shipping-price" style="color:var(--green-mid)">免费</span>
+    </div>
+  </div>
+</div>
+
+<!-- 优惠 & 积分 -->
+<div class="section" style="margin-top:8px">
+  <div class="promo-row">
+    <span class="promo-label">优惠券</span>
+    <div class="promo-value">
+      <span class="discount">满500减50</span>
+      <span class="promo-arrow">›</span>
+    </div>
+  </div>
+  <div class="promo-row">
+    <span class="promo-label">积分抵扣</span>
+    <div class="promo-value">
+      <span>使用 200 积分</span>
+      <span class="discount">-¥2</span>
+      <span class="promo-arrow">›</span>
+    </div>
+  </div>
+  <div class="promo-row">
+    <span class="promo-label">发票</span>
+    <div class="promo-value">
+      <span style="color:var(--text-muted)">不需要开发票</span>
+      <span class="promo-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- 买家留言 -->
+<div class="section" style="margin-top:8px">
+  <div class="section-header">买家留言</div>
+  <div class="remark-section">
+    <textarea class="remark-input" rows="2" placeholder="请输入备注（选填）..."></textarea>
+  </div>
+</div>
+
+<!-- 费用明细 -->
+<div class="section" style="margin-top:8px">
+  <div class="fee-section">
+    <div class="fee-row"><span>商品合计</span><span>¥1,272.00</span></div>
+    <div class="fee-row"><span>运费</span><span>¥12.00</span></div>
+    <div class="fee-row"><span>优惠券</span><span class="discount">-¥50.00</span></div>
+    <div class="fee-row"><span>积分抵扣</span><span class="discount">-¥2.00</span></div>
+    <div class="fee-row total"><span>实付金额</span><span style="color:var(--red)">¥1,232.00</span></div>
+  </div>
+</div>
+
+<!-- 提交栏 -->
+<div class="submit-bar">
+  <div class="submit-total">
+    实付 <span class="amount">¥1,232</span>
+  </div>
+  <button class="submit-btn" onclick="alert('正在跳转微信支付...')">提交订单</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>联系客服 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-title { font-size: 17px; font-weight: 600; }
+
+/* 客服头部 */
+.cs-header {
+  background: linear-gradient(160deg, var(--green-dark) 0%, var(--green-mid) 100%);
+  padding: 28px 20px 24px; text-align: center; color: #fff;
+}
+.cs-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(255,255,255,.2); border: 3px solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 12px;
+}
+.cs-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.cs-status { font-size: 13px; opacity: .8; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+
+/* 联系方式卡片 */
+.contact-section { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.contact-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; box-shadow: var(--shadow-sm);
+  text-decoration: none; color: inherit;
+  transition: box-shadow .15s;
+}
+.contact-card:hover { box-shadow: var(--shadow-md); }
+.contact-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  flex-shrink: 0;
+}
+.contact-info { flex: 1; }
+.contact-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.contact-desc { font-size: 12px; color: var(--text-muted); }
+.contact-arrow { font-size: 18px; color: var(--text-muted); }
+
+/* 常见问题 */
+.faq-section { padding: 0 16px 16px; }
+.section-title {
+  font-size: 15px; font-weight: 600; color: var(--green-dark);
+  padding: 16px 0 10px; display: flex; align-items: center; gap: 6px;
+}
+.section-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--gold); border-radius: 2px; }
+
+.faq-card { background: #fff; border-radius: var(--radius-md); border: 1px solid var(--border); overflow: hidden; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item:last-child { border-bottom: none; }
+.faq-q {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.faq-q .arrow { color: var(--text-muted); font-size: 16px; transition: transform .2s; }
+.faq-q.open .arrow { transform: rotate(90deg); }
+.faq-a {
+  padding: 0 16px 14px; font-size: 13px; color: var(--text-secondary);
+  line-height: 1.7; display: none;
+}
+.faq-a.show { display: block; }
+
+/* 工作时间 */
+.hours-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: 16px; margin: 0 16px 16px;
+}
+.hours-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--green-dark); }
+.hours-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.hours-day { color: var(--text-secondary); }
+.hours-time { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span style="font-size:20px;cursor:pointer" onclick="history.back()">←</span>
+  <span class="nav-title">联系客服</span>
+  <span></span>
+</div>
+
+<!-- 客服头部 -->
+<div class="cs-header">
+  <div class="cs-avatar">🧑‍💼</div>
+  <div class="cs-name">心悟茶 · 专属客服</div>
+  <div class="cs-status">
+    <span class="status-dot"></span>
+    <span>在线服务中</span>
+  </div>
+</div>
+
+<!-- 联系方式 -->
+<div class="contact-section">
+  <a href="#" class="contact-card" onclick="alert('跳转微信客服...')">
+    <div class="contact-icon" style="background:#E6F4EC">💬</div>
+    <div class="contact-info">
+      <div class="contact-title">在线客服</div>
+      <div class="contact-desc">微信在线咨询，实时回复</div>
+    </div>
+    <span class="contact-arrow">›</span>
+  </a>
+
+  <a href="tel:400-888-8888" class="contact-card">
+    <div class="contact-icon" style="background:#FEF0E6">📞</div>
+    <div class="contact-info">
+      <div class="contact-title">电话客服</div>
+      <div class="contact-desc">400-888-8888（免费）</div>
+    </div>
+    <span class="contact-arrow">›</span>
+  </a>
+
+  <a href="mailto:service@xinwucha.com" class="contact-card">
+    <div class="contact-icon" style="background:#EAF0FA">📧</div>
+    <div class="contact-info">
+      <div class="contact-title">邮件反馈</div>
+      <div class="contact-desc">service@xinwucha.com</div>
+    </div>
+    <span class="contact-arrow">›</span>
+  </a>
+</div>
+
+<!-- 工作时间 -->
+<div class="hours-card">
+  <div class="hours-title">⏰ 服务时间</div>
+  <div class="hours-row"><span class="hours-day">周一 ~ 周五</span><span class="hours-time">09:00 – 21:00</span></div>
+  <div class="hours-row"><span class="hours-day">周六 ~ 周日</span><span class="hours-time">10:00 – 18:00</span></div>
+  <div class="hours-row"><span class="hours-day">法定节假日</span><span class="hours-time">10:00 – 17:00</span></div>
+</div>
+
+<!-- 常见问题 -->
+<div class="faq-section">
+  <div class="section-title">常见问题</div>
+  <div class="faq-card">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>如何申请退款？</span><span class="arrow">›</span>
+      </div>
+      <div class="faq-a">在"我的订单"中找到对应订单，点击"申请退款"，填写退款原因并提交。商家将在 1-3 个工作日内审核，审核通过后原路退款至您的微信账户。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>快递多久能到？</span><span class="arrow">›</span>
+      </div>
+      <div class="faq-a">顺丰速运一般 2-3 个工作日送达，普通快递 5-7 个工作日。偏远地区可能略有延迟，请以实际物流信息为准。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>茶叶如何保存？</span><span class="arrow">›</span>
+      </div>
+      <div class="faq-a">建议密封后放置于阴凉干燥处，避免阳光直射和异味。绿茶、白茶建议冷藏保存；普洱茶可常温存放，注意通风透气。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>支持开发票吗？</span><span class="arrow">›</span>
+      </div>
+      <div class="faq-a">支持开具电子发票，在确认订单页面选择"需要发票"并填写抬头信息即可。发票将在订单完成后 3 个工作日内发送至您的邮箱。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleFaq(el) {
+  const answer = el.nextElementSibling;
+  const isOpen = answer.classList.contains('show');
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('show'));
+  document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+  if (!isOpen) {
+    answer.classList.add('show');
+    el.classList.add('open');
+  }
+}
+</script>
+</body>
+</html>

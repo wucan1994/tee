@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>关于心悟茶 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 24px; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-title { font-size: 17px; font-weight: 600; }
+
+/* 品牌头部 */
+.brand-hero {
+  background: linear-gradient(160deg, #0e2318 0%, var(--green-dark) 50%, var(--green-mid) 100%);
+  padding: 40px 24px 32px; text-align: center; color: #fff; position: relative; overflow: hidden;
+}
+.brand-hero::before { content: '🍃'; position: absolute; font-size: 200px; opacity: .06; top: -30px; right: -30px; }
+.brand-logo { font-size: 56px; margin-bottom: 12px; }
+.brand-name { font-size: 26px; font-weight: 700; letter-spacing: 3px; margin-bottom: 6px; }
+.brand-slogan { font-size: 13px; opacity: .75; letter-spacing: 1px; margin-bottom: 20px; }
+.gold-line { width: 40px; height: 2px; background: var(--gold); margin: 0 auto; border-radius: 1px; }
+
+/* 数字统计 */
+.stats-bar {
+  display: flex; background: #fff; border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  flex: 1; padding: 16px 0; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-val { font-size: 20px; font-weight: 700; color: var(--green-dark); margin-bottom: 3px; }
+.stat-label { font-size: 11px; color: var(--text-muted); }
+
+/* 品牌故事 */
+.story-section { padding: 20px 16px; }
+.section-title {
+  font-size: 15px; font-weight: 700; color: var(--green-dark);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+}
+.section-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--gold); border-radius: 2px; }
+
+.story-text { font-size: 14px; color: var(--text-secondary); line-height: 1.9; }
+
+/* 时间线 */
+.timeline { padding: 0 16px 20px; }
+.timeline-item { display: flex; gap: 14px; padding-bottom: 20px; position: relative; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item:not(:last-child)::before {
+  content: ''; position: absolute; left: 19px; top: 32px; bottom: 0;
+  width: 2px; background: var(--border);
+}
+.timeline-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--green-dark); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0; z-index: 1;
+}
+.timeline-content { flex: 1; padding-top: 8px; }
+.timeline-year { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
+.timeline-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* 核心价值 */
+.values-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 20px; }
+.value-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: 16px 14px;
+  text-align: center;
+}
+.value-icon { font-size: 28px; margin-bottom: 8px; }
+.value-title { font-size: 14px; font-weight: 700; color: var(--green-dark); margin-bottom: 4px; }
+.value-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* 版本信息 */
+.version-section {
+  margin: 0 16px; background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); padding: 14px 16px;
+}
+.version-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.version-key { color: var(--text-muted); }
+.version-val { color: var(--text-primary); }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span style="font-size:20px;cursor:pointer" onclick="history.back()">←</span>
+  <span class="nav-title">关于心悟茶</span>
+  <span></span>
+</div>
+
+<!-- 品牌头部 -->
+<div class="brand-hero">
+  <div class="brand-logo">🍃</div>
+  <div class="brand-name">心悟茶</div>
+  <div class="brand-slogan">以心感悟，以茶传道</div>
+  <div class="gold-line"></div>
+</div>
+
+<!-- 数字统计 -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val">30+</div>
+    <div class="stat-label">年制茶经验</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val">50+</div>
+    <div class="stat-label">精选茶品</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val">10万+</div>
+    <div class="stat-label">忠实茶友</div>
+  </div>
+</div>
+
+<!-- 品牌故事 -->
+<div class="story-section">
+  <div class="section-title">品牌故事</div>
+  <div class="story-text">
+    心悟茶创立于1996年，发源于浙江杭州西湖之畔。创始人李老先生自幼随父习茶，三十年如一日，坚守"以心感悟，以茶传道"的制茶理念。
+    <br><br>
+    我们深信，一杯好茶不仅是味觉的享受，更是心灵的修行。从茶园到茶杯，每一个环节都倾注匠心，只为将最纯粹的茶香带给每一位茶友。
+  </div>
+</div>
+
+<!-- 发展历程 -->
+<div class="timeline">
+  <div class="section-title" style="padding: 0 0 12px">发展历程</div>
+  <div class="timeline-item">
+    <div class="timeline-dot">🌱</div>
+    <div class="timeline-content">
+      <div class="timeline-year">1996年</div>
+      <div class="timeline-text">创始人李老先生在杭州西湖边开设第一家茶叶铺，专营西湖龙井。</div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-dot">🍃</div>
+    <div class="timeline-content">
+      <div class="timeline-year">2005年</div>
+      <div class="timeline-text">品类扩展至全国六大茶类，建立自有茶园基地，实现产地直供。</div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-dot">🏆</div>
+    <div class="timeline-content">
+      <div class="timeline-year">2015年</div>
+      <div class="timeline-text">荣获"中国茶叶十大品牌"称号，线下门店扩展至全国 20 余城市。</div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-dot">📱</div>
+    <div class="timeline-content">
+      <div class="timeline-year">2026年</div>
+      <div class="timeline-text">正式上线微信小程序，开启线上线下融合的全渠道销售新模式。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 核心价值 -->
+<div class="section-title" style="padding: 0 16px 12px">核心价值</div>
+<div class="values-grid">
+  <div class="value-card">
+    <div class="value-icon">✅</div>
+    <div class="value-title">正品保证</div>
+    <div class="value-desc">产地直采，全程溯源，假一赔十</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🌿</div>
+    <div class="value-title">生态种植</div>
+    <div class="value-desc">无农药残留，通过有机认证</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🎁</div>
+    <div class="value-title">精致包装</div>
+    <div class="value-desc">礼盒定制，送礼自用两相宜</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🔄</div>
+    <div class="value-title">无忧售后</div>
+    <div class="value-desc">7天无理由退换，极速退款</div>
+  </div>
+</div>
+
+<!-- 版本信息 -->
+<div class="version-section">
+  <div class="version-row"><span class="version-key">当前版本</span><span class="version-val">v1.0.0</span></div>
+  <div class="version-row"><span class="version-key">官方网站</span><span class="version-val" style="color:var(--green-mid)">www.xinwucha.com</span></div>
+  <div class="version-row"><span class="version-key">客服邮箱</span><span class="version-val">service@xinwucha.com</span></div>
+  <div class="version-row"><span class="version-key">版权所有</span><span class="version-val">© 2026 心悟茶</span></div>
+</div>
+
+</body>
+</html>

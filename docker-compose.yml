@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mariadb:10.11
+    container_name: tea_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: tea_root_pass
+      MYSQL_DATABASE: tea_shop
+      MYSQL_USER: tea_user
+      MYSQL_PASSWORD: tea_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-time-zone=+08:00
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: tea_redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  mysql_data:
+  redis_data:

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>商品详情 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 72px; }
+
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--green-dark); color: #fff;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-back { font-size: 18px; cursor: pointer; }
+.nav-title { font-size: 16px; font-weight: 600; }
+.nav-cart { font-size: 20px; position: relative; cursor: pointer; }
+.nav-cart::after {
+  content: '2'; position: absolute; top: -6px; right: -8px;
+  background: var(--red); color: #fff; font-size: 9px;
+  width: 14px; height: 14px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* 主图 */
+.product-gallery {
+  width: 100%; height: 375px;
+  background: linear-gradient(135deg, #e8f4ec 0%, #c8e6d4 60%, #a8d4bc 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 120px; position: relative;
+}
+.gallery-dots {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px;
+}
+.gallery-dots span {
+  width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.6);
+}
+.gallery-dots span.active { background: #fff; width: 18px; border-radius: 3px; }
+
+/* 价格区 */
+.price-section {
+  background: #fff; padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.price-main { font-size: 24px; font-weight: 700; color: var(--red); }
+.price-orig { font-size: 13px; color: var(--text-muted); text-decoration: line-through; }
+.product-name { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.product-attrs { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.rating-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.rating-row .star { font-size: 13px; }
+.rating-score { font-weight: 600; color: var(--gold); }
+.rating-count { color: var(--text-muted); }
+
+/* 规格选择 */
+.spec-section {
+  background: #fff; padding: 14px 16px; margin-top: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.spec-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 500; }
+.spec-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.spec-pill {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px; cursor: pointer;
+  color: var(--text-secondary);
+  transition: all .15s;
+}
+.spec-pill.active {
+  border-color: var(--green-dark);
+  color: var(--green-dark);
+  background: #E6F4EC;
+  font-weight: 600;
+}
+.spec-pill.disabled { opacity: .4; cursor: not-allowed; }
+
+.qty-row { display: flex; align-items: center; justify-content: space-between; }
+.qty-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.qty-ctrl { display: flex; align-items: center; gap: 0; }
+.qty-btn {
+  width: 30px; height: 30px;
+  border: 1px solid var(--border);
+  background: #fff; font-size: 16px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text-primary);
+}
+.qty-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.qty-btn:last-child  { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.qty-val {
+  width: 40px; height: 30px;
+  border: 1px solid var(--border); border-left: none; border-right: none;
+  text-align: center; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.stock-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+/* 服务保障 */
+.service-section {
+  background: #fff; padding: 12px 16px; margin-top: 8px;
+  display: flex; gap: 16px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.service-item { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.service-item::before { content: '✓'; color: var(--green-mid); font-weight: 700; }
+
+/* 详情 Tab */
+.detail-tabs {
+  background: #fff; margin-top: 8px;
+}
+.tab-list { display: flex; border-bottom: 1px solid var(--border); }
+.tab-btn {
+  flex: 1; padding: 12px 0; text-align: center;
+  font-size: 14px; color: var(--text-muted); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all .15s;
+}
+.tab-btn.active { color: var(--green-dark); border-bottom-color: var(--green-dark); font-weight: 600; }
+.tab-pane { display: none; padding: 14px 16px; }
+.tab-pane.active { display: block; }
+
+/* 产品介绍 */
+.detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.detail-row:last-child { border-bottom: none; }
+.detail-key { width: 90px; color: var(--text-muted); flex-shrink: 0; }
+.detail-val { color: var(--text-primary); }
+
+/* 规格参数 */
+.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.spec-table tr:nth-child(odd) { background: var(--bg); }
+.spec-table td { padding: 9px 10px; border: 1px solid var(--border); }
+.spec-table td:first-child { color: var(--text-muted); width: 110px; }
+.spec-section-title {
+  font-size: 13px; font-weight: 700; color: var(--green-dark);
+  padding: 10px 0 6px; margin-top: 4px;
+}
+
+/* 评价 */
+.review-summary {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+}
+.review-score-big { font-size: 40px; font-weight: 700; color: var(--green-dark); line-height: 1; }
+.review-score-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.review-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.review-bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+.review-bar-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.review-bar-fill { height: 100%; background: var(--gold); border-radius: 2px; }
+.review-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.review-tag {
+  padding: 4px 10px; border-radius: var(--radius-lg);
+  font-size: 12px; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary); cursor: pointer;
+}
+.review-tag.active { background: #E6F4EC; border-color: var(--green-dark); color: var(--green-dark); }
+.review-card { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.review-card:last-child { border-bottom: none; }
+.review-user { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.review-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--green-light); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.review-name { font-size: 13px; font-weight: 500; }
+.review-date { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+.review-spec-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.review-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.review-imgs { display: flex; gap: 6px; margin-top: 8px; }
+.review-img {
+  width: 60px; height: 60px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #e8f4ec, #c8e6d4);
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+}
+.review-helpful { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.review-helpful span { color: var(--green-mid); cursor: pointer; }
+.load-more {
+  width: 100%; padding: 10px; margin-top: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: #fff; font-size: 13px; color: var(--text-secondary); cursor: pointer;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 375px; display: flex; gap: 0;
+  background: #fff; border-top: 1px solid var(--border);
+  padding: 10px 16px; box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+}
+.action-cart {
+  flex: 1; height: 44px; background: var(--green-light); color: #fff;
+  border: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.action-buy {
+  flex: 1; height: 44px; background: var(--green-dark); color: #fff;
+  border: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<div class="nav-bar">
+  <span class="nav-back" onclick="history.back()" style="cursor:pointer">←</span>
+  <span class="nav-title">商品详情</span>
+  <a href="mp-03-cart.html" style="color:#fff;text-decoration:none"><span class="nav-cart">🛒</span></a>
+</div>
+
+<!-- 主图 -->
+<div class="product-gallery">
+  🍵
+  <div class="gallery-dots">
+    <span class="active"></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- 价格 -->
+<div class="price-section">
+  <div class="price-row">
+    <span class="price-main">¥268</span>
+    <span class="price-orig">¥320</span>
+    <span class="tag tag-red" style="margin-left:auto">限时特惠</span>
+  </div>
+  <div class="product-name">西湖龙井 · 特级明前</div>
+  <div class="product-attrs">净含量：50g &nbsp;|&nbsp; 产地：杭州西湖 &nbsp;|&nbsp; 2026年新茶</div>
+  <div class="rating-row">
+    <span class="star">★★★★★</span>
+    <span class="rating-score">4.9</span>
+    <span class="rating-count">128条评价</span>
+    <span class="tag tag-gold" style="margin-left:auto">热销爆款</span>
+  </div>
+</div>
+
+<!-- 规格选择 -->
+<div class="spec-section">
+  <div class="spec-label">重量</div>
+  <div class="spec-pills">
+    <div class="spec-pill active">50g</div>
+    <div class="spec-pill">100g</div>
+    <div class="spec-pill">250g</div>
+    <div class="spec-pill disabled">500g（缺货）</div>
+  </div>
+  <div class="spec-label">包装</div>
+  <div class="spec-pills">
+    <div class="spec-pill active">简装</div>
+    <div class="spec-pill">礼盒装 +¥30</div>
+  </div>
+  <div class="qty-row">
+    <span class="qty-label">数量</span>
+    <div class="qty-ctrl">
+      <button class="qty-btn">−</button>
+      <div class="qty-val">1</div>
+      <button class="qty-btn">+</button>
+    </div>
+  </div>
+  <div class="stock-hint">库存：剩余 23 件</div>
+</div>
+
+<!-- 服务保障 -->
+<div class="service-section">
+  <div class="service-item">正品保证</div>
+  <div class="service-item">顺丰包邮</div>
+  <div class="service-item">7天退换</div>
+  <div class="service-item">产地直发</div>
+</div>
+
+<!-- 详情 Tab -->
+<div class="detail-tabs">
+  <div class="tab-list">
+    <div class="tab-btn active" onclick="switchTab(0)">产品介绍</div>
+    <div class="tab-btn" onclick="switchTab(1)">规格参数</div>
+    <div class="tab-btn" onclick="switchTab(2)">用户评价 (128)</div>
+  </div>
+
+  <!-- 产品介绍 -->
+  <div class="tab-pane active">
+    <div class="detail-row"><span class="detail-key">产地</span><span class="detail-val">浙江省杭州市西湖区</span></div>
+    <div class="detail-row"><span class="detail-key">采摘时间</span><span class="detail-val">2026年清明前（明前茶）</span></div>
+    <div class="detail-row"><span class="detail-key">等级</span><span class="detail-val">特级</span></div>
+    <div class="detail-row"><span class="detail-key">冲泡建议</span><span class="detail-val">85°C水温，3g/150ml，浸泡30秒</span></div>
+    <div class="detail-row"><span class="detail-key">保质期</span><span class="detail-val">18个月（密封冷藏）</span></div>
+    <div class="detail-row"><span class="detail-key">执行标准</span><span class="detail-val">GB/T 18650-2008</span></div>
+  </div>
+
+  <!-- 规格参数 -->
+  <div class="tab-pane">
+    <div class="spec-section-title">基本信息</div>
+    <table class="spec-table">
+      <tr><td>品名</td><td>西湖龙井</td></tr>
+      <tr><td>品牌</td><td>心悟茶</td></tr>
+      <tr><td>产地</td><td>浙江·杭州西湖</td></tr>
+      <tr><td>茶叶类型</td><td>绿茶</td></tr>
+      <tr><td>等级</td><td>特级（明前）</td></tr>
+      <tr><td>净含量</td><td>50g / 100g / 250g</td></tr>
+    </table>
+    <div class="spec-section-title">工艺参数</div>
+    <table class="spec-table">
+      <tr><td>采摘标准</td><td>一芽一叶初展</td></tr>
+      <tr><td>加工工艺</td><td>手工炒制</td></tr>
+      <tr><td>外形</td><td>扁平光滑，色泽翠绿</td></tr>
+      <tr><td>香气</td><td>清香持久，带豆香</td></tr>
+      <tr><td>汤色</td><td>嫩绿明亮</td></tr>
+      <tr><td>滋味</td><td>鲜醇甘爽</td></tr>
+    </table>
+    <div class="spec-section-title">冲泡建议</div>
+    <table class="spec-table">
+      <tr><td>水温</td><td>80 ~ 85°C</td></tr>
+      <tr><td>茶水比</td><td>1:50（3g / 150ml）</td></tr>
+      <tr><td>浸泡时间</td><td>30 ~ 60 秒</td></tr>
+      <tr><td>冲泡次数</td><td>3 ~ 4 泡</td></tr>
+      <tr><td>适用茶具</td><td>玻璃杯、盖碗</td></tr>
+    </table>
+    <div class="spec-section-title">包装信息</div>
+    <table class="spec-table">
+      <tr><td>包装方式</td><td>简装 / 礼盒装</td></tr>
+      <tr><td>保质期</td><td>18 个月</td></tr>
+      <tr><td>储存方式</td><td>密封、避光、冷藏</td></tr>
+      <tr><td>执行标准</td><td>GB/T 18650-2008</td></tr>
+      <tr><td>生产许可证</td><td>SC10633010200123</td></tr>
+    </table>
+  </div>
+
+  <!-- 用户评价 -->
+  <div class="tab-pane">
+    <!-- 评分概览 -->
+    <div class="review-summary">
+      <div>
+        <div class="review-score-big">4.9</div>
+        <div class="review-score-sub">综合评分</div>
+      </div>
+      <div class="review-bars">
+        <div class="review-bar-row">5星<div class="review-bar-track"><div class="review-bar-fill" style="width:88%"></div></div>88%</div>
+        <div class="review-bar-row">4星<div class="review-bar-track"><div class="review-bar-fill" style="width:9%"></div></div>9%</div>
+        <div class="review-bar-row">3星<div class="review-bar-track"><div class="review-bar-fill" style="width:2%"></div></div>2%</div>
+        <div class="review-bar-row">2星<div class="review-bar-track"><div class="review-bar-fill" style="width:1%"></div></div>1%</div>
+        <div class="review-bar-row">1星<div class="review-bar-track"><div class="review-bar-fill" style="width:0%"></div></div>0%</div>
+      </div>
+    </div>
+    <!-- 标签筛选 -->
+    <div class="review-tags">
+      <span class="review-tag active" onclick="filterReview(this)">全部 (128)</span>
+      <span class="review-tag" onclick="filterReview(this)">有图 (43)</span>
+      <span class="review-tag" onclick="filterReview(this)">香气好 (56)</span>
+      <span class="review-tag" onclick="filterReview(this)">包装精美 (38)</span>
+      <span class="review-tag" onclick="filterReview(this)">回购 (29)</span>
+    </div>
+    <!-- 评价列表 -->
+    <div class="review-card">
+      <div class="review-user">
+        <div class="review-avatar">张</div>
+        <div>
+          <div class="review-name">张**</div>
+          <div class="star" style="font-size:12px">★★★★★</div>
+        </div>
+        <span class="review-date">2026-03-15</span>
+      </div>
+      <div class="review-spec-tag">规格：50g · 简装</div>
+      <div class="review-text">茶叶品质很好，香气清新，入口甘甜，明前茶的鲜嫩感很明显。包装也很精致，送礼自用都合适。</div>
+      <div class="review-imgs">
+        <div class="review-img">🍵</div>
+        <div class="review-img">📦</div>
+        <div class="review-img">🌿</div>
+      </div>
+      <div class="review-helpful">有帮助吗？<span>👍 32</span></div>
+    </div>
+    <div class="review-card">
+      <div class="review-user">
+        <div class="review-avatar" style="background:var(--gold)">李</div>
+        <div>
+          <div class="review-name">李**</div>
+          <div class="star" style="font-size:12px">★★★★★</div>
+        </div>
+        <span class="review-date">2026-03-10</span>
+      </div>
+      <div class="review-spec-tag">规格：100g · 礼盒装</div>
+      <div class="review-text">第二次购买了，品质稳定，发货也快，顺丰次日达，非常满意！送给父母作为礼物，老人家很喜欢。</div>
+      <div class="review-helpful">有帮助吗？<span>👍 18</span></div>
+    </div>
+    <div class="review-card">
+      <div class="review-user">
+        <div class="review-avatar" style="background:#4A7C5E">王</div>
+        <div>
+          <div class="review-name">王**</div>
+          <div class="star" style="font-size:12px">★★★★</div>
+        </div>
+        <span class="review-date">2026-03-05</span>
+      </div>
+      <div class="review-spec-tag">规格：50g · 简装</div>
+      <div class="review-text">整体不错，香气很正，就是感觉量有点少，下次考虑买100g的。</div>
+      <div class="review-imgs">
+        <div class="review-img">🍃</div>
+      </div>
+      <div class="review-helpful">有帮助吗？<span>👍 7</span></div>
+    </div>
+    <button class="load-more" onclick="alert('加载更多评价...')">查看更多评价 (125条)</button>
+  </div>
+</div>
+
+<!-- 底部操作栏 -->
+<div class="action-bar">
+  <button class="action-cart" onclick="alert('已加入购物车')">加入购物车</button>
+  <button class="action-buy" onclick="location.href='mp-04-checkout.html'">立即购买</button>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-pane').forEach((pane, i) => {
+    pane.classList.toggle('active', i === idx);
+  });
+}
+
+function filterReview(el) {
+  el.closest('.review-tags').querySelectorAll('.review-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// 规格 pill 切换
+document.querySelectorAll('.spec-pills').forEach(group => {
+  group.querySelectorAll('.spec-pill:not(.disabled)').forEach(pill => {
+    pill.addEventListener('click', () => {
+      group.querySelectorAll('.spec-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+    });
+  });
+});
+
+// 数量加减
+let qty = 1;
+const qtyVal = document.querySelector('.qty-val');
+document.querySelectorAll('.qty-btn').forEach((btn, i) => {
+  btn.addEventListener('click', () => {
+    if (i === 0 && qty > 1) qty--;
+    if (i === 1 && qty < 23) qty++;
+    qtyVal.textContent = qty;
+  });
+});
+</script>
+</body>
+</html>

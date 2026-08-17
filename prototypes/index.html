@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>UI 原型导航 · 心悟茶</title>
+<link rel="stylesheet" href="style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  font-family: "PingFang SC","Helvetica Neue",Arial,sans-serif;
+  padding: 40px 48px;
+}
+
+.page-header { margin-bottom: 40px; }
+.page-header h1 {
+  font-size: 28px; font-weight: 700; color: var(--green-dark);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 6px;
+}
+.page-header p { font-size: 14px; color: var(--text-muted); }
+.gold-bar { width: 48px; height: 3px; background: var(--gold); border-radius: 2px; margin-top: 10px; }
+
+.section { margin-bottom: 40px; }
+.section-title {
+  font-size: 16px; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+.section-title .badge {
+  background: var(--green-dark); color: #fff;
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-lg);
+  font-weight: 500;
+}
+
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+.proto-card {
+  background: #fff; border-radius: var(--radius-md);
+  border: 1px solid var(--border); overflow: hidden;
+  text-decoration: none; color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s;
+  display: block;
+}
+.proto-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.card-preview {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 56px; position: relative; overflow: hidden;
+}
+.card-preview.mobile {
+  background: linear-gradient(135deg, #e8f4ec 0%, #c8e6d4 100%);
+}
+.card-preview.admin {
+  background: linear-gradient(135deg, #1A3A2A 0%, #2D5A3D 100%);
+}
+.card-preview .device-frame {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.mobile-frame {
+  width: 70px; height: 120px; border: 3px solid rgba(255,255,255,.6);
+  border-radius: 10px; background: rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+.desktop-frame {
+  width: 140px; height: 90px; border: 3px solid rgba(255,255,255,.4);
+  border-radius: 6px; background: rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+
+.card-info { padding: 14px 16px; }
+.card-num { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+.card-name { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.card-arrow {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 10px; font-size: 12px; color: var(--green-mid); font-weight: 500;
+}
+
+/* 设计规范 */
+.spec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.spec-card { background: #fff; border-radius: var(--radius-md); padding: 16px; border: 1px solid var(--border); }
+.spec-label { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; letter-spacing: 1px; }
+.color-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid rgba(0,0,0,.1); }
+.font-demo { font-size: 18px; font-weight: 700; color: var(--green-dark); }
+.font-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.radius-demo { display: flex; gap: 8px; align-items: center; }
+.r-box { background: var(--green-light); opacity: .7; width: 32px; height: 32px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🍃 心悟茶 · UI 原型稿</h1>
+  <p>茶叶销售平台 v1.0 &nbsp;|&nbsp; 小程序端 + 管理后台 &nbsp;|&nbsp; 2026-04-10</p>
+  <div class="gold-bar"></div>
+</div>
+
+<!-- 小程序端 -->
+<div class="section">
+  <div class="section-title">
+    📱 小程序 / H5 端
+    <span class="badge">9 个页面</span>
+  </div>
+  <div class="cards-grid">
+    <a href="mp-01-home.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">🏠</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-01</div>
+        <div class="card-name">首页</div>
+        <div class="card-desc">Banner 轮播、品类导航、推荐商品、品牌故事</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-02-product.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">🍵</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-02</div>
+        <div class="card-name">商品详情</div>
+        <div class="card-desc">主图展示、规格选择、服务保障、用户评价</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-03-cart.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">🛒</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-03</div>
+        <div class="card-name">购物车</div>
+        <div class="card-desc">商品列表、凑单推荐、优惠券、费用明细</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-04-checkout.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">📋</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-04</div>
+        <div class="card-name">确认订单</div>
+        <div class="card-desc">收货地址、商品清单、配送方式、提交支付</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-05-profile.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">👤</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-05</div>
+        <div class="card-name">个人中心</div>
+        <div class="card-desc">用户信息、资产概览、我的订单、功能菜单</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-06-address.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">📍</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-06</div>
+        <div class="card-name">收货地址管理</div>
+        <div class="card-desc">地址列表、新增/编辑地址、设置默认地址</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-07-contact.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">💬</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-07</div>
+        <div class="card-name">联系客服</div>
+        <div class="card-desc">在线客服、电话、邮件、服务时间、常见问题</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-08-about.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">🍃</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-08</div>
+        <div class="card-name">关于心悟茶</div>
+        <div class="card-desc">品牌故事、发展历程、核心价值、版本信息</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="mp-09-categories.html" class="proto-card">
+      <div class="card-preview mobile">
+        <div class="device-frame"><div class="mobile-frame">📂</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">MP-09</div>
+        <div class="card-name">品类页</div>
+        <div class="card-desc">左侧分类导航、子分类筛选、商品列表、动态切换</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- 管理后台 -->
+<div class="section">
+  <div class="section-title">
+    🖥 管理后台（PC 端）
+    <span class="badge">7 个页面</span>
+  </div>
+  <div class="cards-grid">
+    <a href="admin-01-login.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">🔐</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-01</div>
+        <div class="card-name">登录页</div>
+        <div class="card-desc">账号密码登录、JWT 鉴权、失败锁定机制</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-02-dashboard.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">📊</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-02</div>
+        <div class="card-name">数据看板</div>
+        <div class="card-desc">KPI 卡片、销售趋势折线图、品类占比、热销榜</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-03-products.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">🛍</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-03</div>
+        <div class="card-name">商品管理</div>
+        <div class="card-desc">商品列表、筛选搜索、上下架、库存调整</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-04-orders.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">📦</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-04</div>
+        <div class="card-name">订单管理</div>
+        <div class="card-desc">订单列表、状态筛选、发货操作、退款审核弹窗</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-05-users.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">👥</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-05</div>
+        <div class="card-name">用户管理</div>
+        <div class="card-desc">用户列表、消费统计、详情抽屉、账号状态管理</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-06-banners.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">🖼</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-06</div>
+        <div class="card-name">Banner 管理</div>
+        <div class="card-desc">轮播图列表、小程序预览、新增编辑弹窗、拖拽排序</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+    <a href="admin-07-categories.html" class="proto-card">
+      <div class="card-preview admin">
+        <div class="device-frame"><div class="desktop-frame">📂</div></div>
+      </div>
+      <div class="card-info">
+        <div class="card-num">ADMIN-07</div>
+        <div class="card-name">分类管理</div>
+        <div class="card-desc">分类树列表、图标选择、排序权重、小程序导航预览</div>
+        <div class="card-arrow">查看原型 →</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- 设计规范 -->
+<div class="section">
+  <div class="section-title">🎨 设计规范</div>
+  <div class="spec-grid">
+    <div class="spec-card">
+      <div class="spec-label">主色板</div>
+      <div class="color-swatches">
+        <div class="swatch" style="background:#1A3A2A" title="深墨绿 #1A3A2A"></div>
+        <div class="swatch" style="background:#2D5A3D" title="中绿 #2D5A3D"></div>
+        <div class="swatch" style="background:#4A7C5E" title="浅绿 #4A7C5E"></div>
+        <div class="swatch" style="background:#C9A84C" title="金色 #C9A84C"></div>
+        <div class="swatch" style="background:#F8F5F0" title="米白 #F8F5F0"></div>
+        <div class="swatch" style="background:#D94F4F" title="警示红 #D94F4F"></div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">字体</div>
+      <div class="font-demo">心悟茶</div>
+      <div class="font-sub">PingFang SC / Helvetica Neue</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-secondary)">标题 700 · 正文 400</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">圆角</div>
+      <div class="radius-demo">
+        <div class="r-box" style="border-radius:4px"></div>
+        <div class="r-box" style="border-radius:8px"></div>
+        <div class="r-box" style="border-radius:16px"></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text-muted)">4px · 8px · 16px</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">间距基准</div>
+      <div style="font-size:22px;font-weight:700;color:var(--green-dark)">8px</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px">页面边距 16px<br>卡片内边距 16-24px</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

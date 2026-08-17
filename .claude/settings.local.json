@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mysql --version)",
+      "Bash(redis-cli --version)",
+      "Bash(brew services *)",
+      "Bash(redis-cli ping *)",
+      "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS tea_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\")",
+      "Read(//Users/wucan/Desktop/knowledge-hub/**)",
+      "Bash(mysql -u root -e \"SHOW DATABASES LIKE 'tea_shop';\")"
+    ]
+  }
+}

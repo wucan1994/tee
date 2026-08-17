@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375">
+<title>个人中心 · 心悟茶小程序</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background: var(--bg); max-width: 375px; margin: 0 auto; padding-bottom: 60px; }
+
+/* 顶部个人信息 */
+.profile-header {
+  background: linear-gradient(160deg, var(--green-dark) 0%, var(--green-mid) 100%);
+  padding: 40px 20px 24px;
+  color: #fff;
+}
+.profile-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--gold); display: flex; align-items: center; justify-content: center;
+  font-size: 28px; border: 3px solid rgba(255,255,255,.4);
+}
+.profile-info .name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.profile-info .phone { font-size: 13px; opacity: .8; }
+.member-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(201,168,76,.3); border: 1px solid var(--gold);
+  padding: 3px 10px; border-radius: var(--radius-lg);
+  font-size: 12px; color: var(--gold-light); margin-top: 6px;
+}
+
+/* 资产栏 */
+.assets-bar {
+  display: flex; background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.asset-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 14px 0; cursor: pointer; border-right: 1px solid var(--border);
+}
+.asset-item:last-child { border-right: none; }
+.asset-val { font-size: 18px; font-weight: 700; color: var(--green-dark); margin-bottom: 3px; }
+.asset-label { font-size: 12px; color: var(--text-muted); }
+
+/* 订单区 */
+.order-section { background: #fff; margin-top: 8px; }
+.order-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.order-section-title { font-size: 15px; font-weight: 600; color: var(--green-dark); }
+.order-section-more { font-size: 13px; color: var(--text-muted); }
+
+.order-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.order-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0; font-size: 12px; color: var(--text-muted); cursor: pointer;
+  position: relative;
+}
+.order-tab .tab-icon { font-size: 20px; margin-bottom: 3px; }
+.order-tab .badge {
+  position: absolute; top: 6px; right: calc(50% - 18px);
+  background: var(--red); color: #fff; font-size: 9px;
+  min-width: 14px; height: 14px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center; padding: 0 3px;
+}
+
+/* 订单卡片 */
+.order-card { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.order-card:last-child { border-bottom: none; }
+.order-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.order-no { font-size: 12px; color: var(--text-muted); }
+.order-status { font-size: 13px; font-weight: 600; }
+.order-status.pending-ship { color: var(--orange); }
+.order-status.pending-pay  { color: var(--red); }
+
+.order-items { display: flex; gap: 8px; margin-bottom: 10px; }
+.order-thumb {
+  width: 56px; height: 56px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #e8f4ec, #c8e6d4);
+  display: flex; align-items: center; justify-content: center; font-size: 24px;
+  flex-shrink: 0;
+}
+.order-item-info { flex: 1; }
+.order-item-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.order-item-spec { font-size: 11px; color: var(--text-muted); }
+.order-item-price { font-size: 13px; color: var(--text-secondary); text-align: right; }
+
+.order-card-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 10px; border-top: 1px solid var(--border);
+}
+.order-summary { font-size: 12px; color: var(--text-muted); }
+.order-summary strong { color: var(--text-primary); font-size: 14px; }
+.order-actions { display: flex; gap: 8px; }
+.order-btn {
+  padding: 5px 12px; border-radius: var(--radius-sm);
+  font-size: 12px; cursor: pointer; border: 1px solid var(--border);
+  background: #fff; color: var(--text-secondary);
+}
+.order-btn.primary { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+/* 功能菜单 */
+.menu-section { background: #fff; margin-top: 8px; }
+.menu-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  cursor: pointer; text-decoration: none; color: var(--text-primary);
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-icon { font-size: 20px; width: 24px; text-align: center; }
+.menu-label { flex: 1; font-size: 14px; }
+.menu-arrow { color: var(--text-muted); font-size: 16px; }
+
+/* Tab bar */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 375px; display: flex;
+  background: #fff; border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 8px rgba(0,0,0,.06);
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0 10px; font-size: 10px; color: var(--text-muted);
+  cursor: pointer; text-decoration: none;
+}
+.tab-item.active { color: var(--green-dark); }
+.tab-item .tab-icon { font-size: 22px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="proto-nav">← 原型导航</a>
+
+<!-- 个人信息头部 -->
+<div class="profile-header">
+  <div class="profile-top">
+    <div class="avatar">👤</div>
+    <div class="profile-info">
+      <div class="name">李明</div>
+      <div class="phone">138****8888</div>
+      <div class="member-badge">⭐ 黄金会员</div>
+    </div>
+  </div>
+</div>
+
+<!-- 资产栏 -->
+<div class="assets-bar">
+  <div class="asset-item">
+    <div class="asset-val">¥50</div>
+    <div class="asset-label">余额</div>
+  </div>
+  <div class="asset-item">
+    <div class="asset-val">3</div>
+    <div class="asset-label">优惠券</div>
+  </div>
+  <div class="asset-item">
+    <div class="asset-val">1,280</div>
+    <div class="asset-label">积分</div>
+  </div>
+</div>
+
+<!-- 我的订单 -->
+<div class="order-section">
+  <div class="order-section-header">
+    <span class="order-section-title">我的订单</span>
+    <span class="order-section-more">全部订单 ›</span>
+  </div>
+  <div class="order-tabs">
+    <div class="order-tab">
+      <span class="tab-icon">💳</span>
+      <span>待付款</span>
+      <span class="badge">2</span>
+    </div>
+    <div class="order-tab">
+      <span class="tab-icon">📦</span>
+      <span>待发货</span>
+      <span class="badge">1</span>
+    </div>
+    <div class="order-tab">
+      <span class="tab-icon">🚚</span>
+      <span>待收货</span>
+      <span class="badge">1</span>
+    </div>
+    <div class="order-tab">
+      <span class="tab-icon">✅</span>
+      <span>已完成</span>
+    </div>
+    <div class="order-tab">
+      <span class="tab-icon">↩️</span>
+      <span>退款</span>
+    </div>
+  </div>
+
+  <!-- 订单卡片 1 -->
+  <div class="order-card">
+    <div class="order-card-header">
+      <span class="order-no">订单号：202604100001</span>
+      <span class="order-status pending-ship">待发货</span>
+    </div>
+    <div class="order-items">
+      <div class="order-thumb">🍵</div>
+      <div class="order-item-info">
+        <div class="order-item-name">西湖龙井 特级明前</div>
+        <div class="order-item-spec">50g · 简装 × 1</div>
+      </div>
+      <div class="order-item-price">¥268</div>
+    </div>
+    <div class="order-items">
+      <div class="order-thumb" style="background:linear-gradient(135deg,#f4ece8,#e6d0c8)">🍂</div>
+      <div class="order-item-info">
+        <div class="order-item-name">武夷岩茶 大红袍</div>
+        <div class="order-item-spec">100g · 礼盒装 × 2</div>
+      </div>
+      <div class="order-item-price">¥836</div>
+    </div>
+    <div class="order-card-footer">
+      <div class="order-summary">共3件 &nbsp; 实付 <strong>¥1,232</strong></div>
+      <div class="order-actions">
+        <button class="order-btn">申请退款</button>
+        <button class="order-btn primary" onclick="location.href='mp-05-profile.html'">查看物流</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 订单卡片 2 -->
+  <div class="order-card">
+    <div class="order-card-header">
+      <span class="order-no">订单号：202604080023</span>
+      <span class="order-status pending-pay">待付款</span>
+    </div>
+    <div class="order-items">
+      <div class="order-thumb" style="background:linear-gradient(135deg,#f4ede0,#e8d4b8)">🫙</div>
+      <div class="order-item-info">
+        <div class="order-item-name">云南普洱 陈年饼茶</div>
+        <div class="order-item-spec">357g · 简装 × 1</div>
+      </div>
+      <div class="order-item-price">¥168</div>
+    </div>
+    <div class="order-card-footer">
+      <div class="order-summary">共1件 &nbsp; 实付 <strong>¥168</strong></div>
+      <div class="order-actions">
+        <button class="order-btn">取消订单</button>
+        <button class="order-btn primary" onclick="alert('跳转微信支付...')">去付款</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 功能菜单 -->
+<div class="menu-section">
+  <a href="mp-06-address.html" class="menu-item">
+    <span class="menu-icon">📍</span>
+    <span class="menu-label">收货地址管理</span>
+    <span class="menu-arrow">›</span>
+  </a>
+  <a href="#" class="menu-item" style="display:none">
+    <span class="menu-icon">🔒</span>
+    <span class="menu-label">账户安全设置</span>
+    <span class="menu-arrow">›</span>
+  </a>
+  <a href="mp-07-contact.html" class="menu-item">
+    <span class="menu-icon">💬</span>
+    <span class="menu-label">联系客服</span>
+    <span class="menu-arrow">›</span>
+  </a>
+  <a href="mp-08-about.html" class="menu-item">
+    <span class="menu-icon">🍃</span>
+    <span class="menu-label">关于心悟茶</span>
+    <span class="menu-arrow">›</span>
+  </a>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <a href="mp-01-home.html" class="tab-item">
+    <span class="tab-icon">🏠</span>首页
+  </a>
+  <a href="mp-03-cart.html" class="tab-item">
+    <span class="tab-icon">🛒</span>购物车
+  </a>
+  <a href="mp-05-profile.html" class="tab-item active">
+    <span class="tab-icon">👤</span>我的
+  </a>
+</div>
+
+</body>
+</html>
